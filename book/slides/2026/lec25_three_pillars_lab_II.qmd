@@ -218,7 +218,7 @@ Earthquakes are 2.3% of the windows, and calling every window noise lowers the l
 ::: {.notes}
 Before and after, on the 16.6 test hours (42 earthquakes): accuracy 0.979 as run, 0.992 with the fix; recall 0.00 and 0.95; false alarms per day 0.0 and 18.8.
 
-Left panel, the researcher's detector along the test hours: the median earthquake scores 0.07 against 0.01 for noise, and 34 of the 42 score above every noise window, but none reaches the 0.5 line (highest 0.13). The network did learn to rank; the loss and the 0.5 threshold kept it silent. Right panel, the reference fix: each earthquake window weighted by the ratio of noise to earthquake windows in training (pos_weight), and the lowest threshold that keeps validation false alarms at or below 12 per day, 0.44 here (validation: recall 0.98, 11.5 per day). Accuracy moved from 0.979 to 0.992 and could not have told the two detectors apart.
+Left panel, the researcher's detector along the test hours: the median earthquake scores 0.07 against 0.01 for noise, and 34 of the 42 score above every noise window, but none reaches the 0.5 line (highest 0.13). The network did learn to rank; the loss and the 0.5 threshold kept it silent. Right panel, our fix: each earthquake window weighted by the ratio of noise to earthquake windows in training (pos_weight), and the lowest threshold that keeps validation false alarms at or below 12 per day, 0.44 here (validation: recall 0.98, 11.5 per day). Accuracy moved from 0.979 to 0.992 and could not have told the two detectors apart.
 
 Fixes that pass the evaluation, which checks the requirement (recall 0.75, 24 false alarms per day) on validation and on test, same seeds: class weights at a threshold of 0.5 (test recall 0.93, 5.8 per day); batches resampled to hold as many earthquakes as noise windows, at 0.5 (0.95, 0.0 per day); the researcher's own network with a threshold of 0.04 chosen on validation (validation 0.84 and 15.9 per day, test 0.81 and 5.8). The threshold alone is marginal: at 0.05 the validation recall is 0.73, below the requirement where the choice is made, and the evaluation fails it although the test gives 0.79.
 
@@ -253,7 +253,7 @@ Before and after, test 2022-2024: MAE 1.53 mm for persistence (2024/2022 ratio 1
 
 Cause: the station keeps moving east, so 97% of the test targets (79 to 124 mm) lie above the top of the training targets (83 mm). Above 83 mm the network has no training targets, so its forecast is an extrapolation: it keeps rising, at about 6.4 mm/yr instead of the station's 12.1 (yearly mean forecast 87.3, 95.0, 100.1 mm against observed 90.3, 103.2, 114.6 mm), and reaches 102.5 mm when the station is at 124.0 mm. Validation months were inside 2015-2021, so inside the training range: validation could not see it.
 
-Fix: inputs are the last 30 days relative to today, the target is tomorrow's change; add the change to today's position. A daily change in 2024 looks like one in 2015. The reference fix also validates on 2021, after its training years 2015-2020 (rubric A4); with the researcher's validation months the same target gives 1.31 mm and 1.03, so the target decided the test. Removing a trend fitted on 2015-2021 only also passes (MAE 1.34 mm, ratio 1.06).
+Fix: inputs are the last 30 days relative to today, the target is tomorrow's change; add the change to today's position. A daily change in 2024 looks like one in 2015. Our fix also validates on 2021, after its training years 2015-2020 (rubric A4); with the researcher's validation months the same target gives 1.31 mm and 1.03, so the target decided the test. Removing a trend fitted on 2015-2021 only also passes (MAE 1.34 mm, ratio 1.06).
 
 If a team names the validation months: their 30-day inputs reach back into the training month before, so the first days of each validation month share inputs with training samples. That is a real but minor leak, worth the point for the split, not for the cause: validating on 2021 with the position still as the target fails as before (14.14 mm, ratio 3.66).
 
@@ -276,9 +276,9 @@ Two minutes on this slide, two on the next. Say first that A and B use the same 
 
 What to let them notice, in this order:
 
-1. Panel A against panel B. Same data, model, seed and learning rate, yet the researcher's training loss reaches its low at epoch 5 (0.182), then jumps between epochs and ends at 0.311. The colleague's falls smoothly to 0.105. A network that sees the same 2250 samples has no reason to fit them worse with more training.
+1. Panel A against panel B. Same data, model, seed and learning rate, yet the researcher's training loss reaches its low at epoch 5 (0.182), then jumps between epochs and ends at 0.311. The reference run's falls smoothly to 0.105. A network that sees the same 2250 samples has no reason to fit them worse with more training.
 2. The validation curve in A follows the training curve up and down. Neither the data nor overfitting explains a training loss that rises.
-3. Panel C. The size of the gradient the optimizer receives grows from 0.84 at the first update to 64.77 at update 540; the colleague's falls to 0.16. Ask: what should the gradient do near a minimum of the loss?
+3. Panel C. The size of the gradient the optimizer receives grows from 0.84 at the first update to 64.77 at update 540; the reference run's falls to 0.16. Ask: what should the gradient do near a minimum of the loss?
 
 If the room says "learning rate too high", ask what panel C would look like then, and point out that B uses the same learning rate. Then show the researcher's loop on the next slide.
 :::
@@ -316,7 +316,7 @@ Before and after: validation accuracy 0.939 as run, 0.953 with the fixed loop; t
 
 Cause: PyTorch adds each new gradient to the one already stored in `.grad`. Without `opt.zero_grad()` before `loss.backward()`, the update at batch k uses the sum of the gradients of all k batches since the start. Adam divides each step by a running size of the gradient, so the steps do not blow up, but their direction follows old batches more than the current one; the network passes its minimum and does not settle. The checkpoint of `train()` kept epoch 5, which is why the validation accuracy looked only a little low.
 
-Fix: `opt.zero_grad()` at the top of each batch, or pass the course's `one_epoch` to `train()`. With the same seed the fixed run gives exactly the colleague's numbers (0.953, 0.105, no rise above 10%). Lowering the learning rate to 0.0001 with the loop unchanged does not pass: 0.939 validation accuracy and 0.170 training loss at the last epoch.
+Fix: `opt.zero_grad()` at the top of each batch, or pass the course's `one_epoch` to `train()`. With the same seed the fixed run gives exactly the reference run's numbers (0.953, 0.105, no rise above 10%). Lowering the learning rate to 0.0001 with the loop unchanged does not pass: 0.939 validation accuracy and 0.170 training loss at the last epoch.
 
 The claim: after the fix, the network (0.953) and logistic regression (0.951) tie; one standard error on 750 validation samples is 0.008. The validation set also chose the epoch, so the notebook checks a new draw of 3000 rocks (seed 55): 0.944 against 0.942, still a tie. The researcher's conclusion that hidden layers hurt came from the error in the loop, not from the rocks.
 
@@ -333,7 +333,7 @@ Where it shows up in real data: custom loops that sum gradients over several bat
 | 2 | every rock called granite | unscaled ppm next to wt% | test 0.985 against 0.974 (raw-column logistic); andesite recall 0.939 |
 | 3 | 0 of 42 earthquakes found | rare class, unweighted loss | recall, false alarms/day |
 | 4 | test error grows each year | beyond the training range | error flat 2022 to 2024 |
-| 5 | loss rises after epoch 5 | no `opt.zero_grad()` | the colleague's curve |
+| 5 | loss rises after epoch 5 | no `opt.zero_grad()` | the reference run's curve |
 
 ::: {.notes}
 The five checks share one idea: before running a fix, name the number that would show it worked, and compute it on data no choice was tuned on. Case 1, no record on both sides of the split, and validation 0.779 against new events 0.792 (rubric A3, A4, E5). Case 2, test accuracy 0.985 against 0.974 for the logistic regression on the raw columns, andesite recall 0.939; a logistic regression on standardized columns also reaches 0.985, so the network ties it (C1.1, A5, A6, E2). Case 3, recall 0.95 with 18.8 false alarms per day on test, after the requirement held on validation (A6, D2, E2, D8). Case 4, test MAE 1.31 mm against 1.53 mm for persistence, 2024/2022 ratio 1.02 (A7, A4, A6, E5). Case 5, validation accuracy 0.953, last training loss 0.105, no rising epoch (D3, D4, D5, E3). The table is also at the end of the notebook. Then three slides on how much to trust a prediction, before the lab.
