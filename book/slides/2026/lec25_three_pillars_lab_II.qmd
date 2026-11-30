@@ -1,6 +1,6 @@
 ---
-title: "The three pillars lab, session II:<br>uncertainty you can defend"
-subtitle: "Session 25 · Mon Nov 30 · Book section 4.7 (§4–7)"
+title: "Chapter 4 in review,<br>then: what went wrong?"
+subtitle: "Session 25 · Mon Nov 30 · Book section 4.7 (game, §4–7)"
 title-slide-attributes:
   data-background-color: "#faf7f2"
 ---
@@ -11,99 +11,382 @@ title-slide-attributes:
 
 ### Today's question
 
-Two ways to get an uncertainty estimate: five training runs, or one.
+**Five training runs on five geoscience systems each hide one error. From the evidence alone, can your team name the error, fix it, and say which number shows that the fix worked?**
 
-**When your model says 80%, should anyone believe it — and did you check?**
+| | |
+|-|------------------|
+| 1 | local earthquakes at one seismic station |
+| 2 | igneous rocks of a continental arc |
+| 3 | a volcano during a seismic swarm |
+| 4 | a GNSS station moving with its plate |
+| 5 | igneous rocks along a differentiation trend |
 
 ::: {.dim}
-Resume at Wednesday's checkpoint: [4.7](https://geo-smart.github.io/mlgeo-book/mlgeo-4-7-modeltraining) §4–7 · [lecture 24a](lec24a_train_and_evaluate.html) · Ch 5 flipped reading assigned today (quiz closes Thu Dec 3)
+Review of Chapter 4 · game: [4.7 (game) What went wrong?](https://geo-smart.github.io/mlgeo-book/mlgeo-4-7-whats-wrong) · then [4.7](https://geo-smart.github.io/mlgeo-book/mlgeo-4-7-modeltraining) §4–7 · Ch 5 flipped reading assigned today (quiz closes Thu Dec 3)
 :::
 
 ::: {.notes}
-Second lab session on the same notebook; ten minutes of deck, then the room resumes at the marked checkpoint (restart the kernel, rerun sections 1 and 2, continue from section 4). Today's arc: two uncertainty methods head-to-head, then two distinct questions to ask of any uncertainty estimate — can I trust the ranking (discrimination), can I trust the number (calibration) — and finally what happens when the model leaves the range it was trained on. Announce the flipped Ch 5 reading (5.1–5.5, reproducibility through data at scale) — it is examinable through the quiz that closes Thursday, and Friday's session discusses it. The question on screen is the session's discipline: every probability you report is a claim someone else may act on.
+Second lab session on notebook 4.7. Timing for the 80 minutes (10:00 to 11:20): Chapter 4 in review, five slides, about 15 minutes (10:00 to 10:15): the canonical networks, the decision guide, each network against its baseline, the training checklist, and how to read the two curves (the tool for the game); the game, about 40 minutes (10:15 to 10:55); lab on 4.7 or the game notebook (10:55 to 11:10); synthesis (11:10 to 11:20). The three uncertainty slides after the game are optional today; 4.7 section 6 covers them. The game notebook is book/Chapter4-DeepLearning/mlgeo_4.7_whats_wrong.ipynb: five training runs on synthetic geoscience data from mlgeo_synth, each with one hidden error, so the true cause is known. Read the five systems aloud: two seismic detectors, two rock classifiers, one GNSS forecaster. Announce the flipped Ch 5 reading (5.1 to 5.5); the quiz closes Thursday and Friday's session discusses it.
+:::
+
+## The canonical networks, and what each is good for
+
+![](figs/lec_framework/canonical_all.png){.r-stretch}
+
+::: {.takeaway}
+Each layer assumes how its inputs are related. Choose the one whose assumption holds for your data.
+:::
+
+::: {.notes}
+The statement that opens and closes every deck of Chapter 4; assumptions after Table 1 of Battaglia et al. (2018, arXiv:1806.01261). Fully connected: no assumption, every input to every unit. Convolutional: local relations, the same pattern anywhere in space or time. Recurrent: order, and the same rule at every time step. Graph: relations along the edges of a network of stations or cells, independent of the order in which the nodes are listed (lecture 23b, notebook 4.5: shaking at seismic stations without a recording; GraphCast is the example on a global mesh). The value of an assumption is what it rules out: when it holds, the network needs fewer weights and fewer samples; when it is false, it costs.
+:::
+
+## A decision guide
+
+![](figs/lec23b_architecture/decision_guide.png){.r-stretch}
+
+::: {.takeaway}
+Start from one data sample and ask what it is. The answer chooses the network and the baseline it must beat.
+:::
+
+::: {.notes}
+Walk it top to bottom. A table of features: fully connected, after trees and linear models, which are often as good. A grid where patterns can move: convolutional, after the classical filter, template or regression with the known terms. A sequence where the past informs the future: recurrent or attention, after persistence and a seasonal forecast. Stations or cells linked in a network: a graph network, after spatial interpolation. Data with two structures combine layers: ConvLSTM for radar maps in time (Shi et al. 2015); a phase picker combines convolution, recurrence and attention. When the physics is known, encode it: 4.8, physics-informed networks. Rubric section B.
+:::
+
+## Each network against its baseline
+
+| Data (notebook) | Network | Baseline | Verdict |
+|---|---|---|---|
+| PNW features (4.1) | 89.2% | forest 88.5% | tie |
+| P395 summaries (4.2) | 0.70 mm | linear 0.63 | linear |
+| waveforms (4.3) | SNR 1.4 | STA/LTA ≈ 9 | network |
+| warming maps (4.3) | 0.008 | known terms 0.009 | tie |
+| GNSS series (4.4) | 1.87–1.95 mm | persistence 2.10 | network |
+| shaking at stations (4.5) | 0.137 | IDW 0.182 | network |
+| CO₂ (4.9) | MASE 0.327 | SARIMA 0.256 | SARIMA |
+
+::: {.notes}
+The scoreboard of the chapter, each row from its notebook; units in the notes. 4.1: three hidden layers with dropout, test accuracy on 800 events; logistic regression 86.8%, random forest 88.5%; one standard error is 1.2 points, so the gain over the forest is a tie. 4.2: test MAE of the 30-day position, network predicting the change (MAE loss, mean of three seeds), persistence 1.02 mm. 4.3 detector: SNR at which half of the events are detected at 1% false alarms. 4.3 maps: MAE of the warming trend in °C per decade; the straight-line fit alone gives 0.083, adding the generator's 5-year mode gives 0.009. 4.4: validation MAE at the 30-day horizon, the means over three seeds of the four sequence networks (figs/lec23_rnn/seeds_4.4.json; they tie). 4.5: test MAE in log10 PGA at the hidden stations of the fixed 40-station network, message passing, mean of three seeds (0.137 ± 0.005, a typical error of a factor of 1.37); inverse-distance weighting (IDW) 0.182 (a factor of 1.52); the fully connected network ties at 0.136 ± 0.001; floor 1 (station term and noise left) is 0.138. At the 10 stations installed after training no network beats IDW by a useful margin: graph convolution 0.199 ± 0.000, message passing 0.233 ± 0.008, IDW 0.200 (figs/lec23b_gnn/numbers.json). 4.9: test MASE over 48 months, best network (transformer; the LSTM 0.808); seasonal naive 5.44. Networks win where the structure is in the raw record and no classical method reads it (waveforms), or where they learn something per station that interpolation cannot (station terms, 4.5); they tie or lose where hand-built features or a classical model already encode the structure.
+:::
+
+## The training checklist, for any network
+
+| Step | Practice | Rubric |
+|---|---|---|
+| Before | split, scale, baseline, ranges | A3–A7 |
+| Start | seeded random weights | D1 |
+| Loss | fits Y and its errors; class weights if unbalanced | D2 |
+| Optimizer | Adam at 0.001; look at the curve | D5 |
+| Stop | lowest validation loss; checkpoint | D4, D6 |
+| Report | three seeds; test once; ties are ties | D7, D8, E3 |
+
+::: {.notes}
+Rubric sections A and D of book section 4.7. Notebook 4.7 measures most rows on one task: the split and leakage, class weights (recall of the rare andesite class), starting weights, learning rate and batch size, early stopping.
+:::
+
+## Read the two curves: today's diagnostic tool
+
+| Training loss | Validation loss | Diagnosis | First fix |
+|---|---|---|---|
+| high, flat | high, flat | learns nothing | learning rate; check the inputs |
+| jumps | jumps | learning rate too large | divide it by 3 to 10 |
+| falls | falls with it | still learning | more epochs |
+| falls | lowest, then rises | overfitting | checkpoint; smaller network; dropout |
+| low | far above, from the start | validation unlike training | the split, the ranges (A4, A7) |
+
+::: {.notes}
+Rubric D4: the two curves at every epoch are the first evidence of any training. Each row was met in the chapter. Jumps: lecture 21b at learning rate 0.03. Overfitting: the three-layer network of 4.1 without dropout, validation loss lowest at epoch 11 (figs/lec21b_train_evaluate/numbers_classification.json). Validation unlike training: P395 predicting the position, test observations outside the training range. 4.7 section 7 gives six broken runs to diagnose with this table.
+:::
+
+## The game: what went wrong?
+
+Five training runs, each with one hidden error.
+
+| Each case: 4 minutes, teams of 3 or 4 | points |
+|---|---|
+| Name the cause | 1 |
+| Propose a fix | 1 |
+| Say which number would show that the fix worked | 1 |
+
+Then the reveal: the cause, the fix, and the number before and after.
+
+::: {.dim}
+Notebook [4.7 (game) What went wrong?](https://geo-smart.github.io/mlgeo-book/mlgeo-4-7-whats-wrong): edit `c<k>_fix()` and run the evaluation cell until it prints PASS. The whole notebook runs in under a minute on a laptop CPU.
+:::
+
+::: {.notes}
+About 40 minutes for five cases: 4 minutes for the teams, 3 for the reveal. Show the first slide of a case, read the context rows aloud, then let the teams work without hints. Collect one answer per team for each of the three points before showing the reveal. A fix only scores if it is specific (which step changes, and how); the number only scores if it can be computed from data the researcher has. All five cases use synthetic data from mlgeo_synth, so the cause of each error is known. Every number on the case slides comes from the executed notebook book/Chapter4-DeepLearning/mlgeo_4.7_whats_wrong.ipynb (seeded). Run time measured with nbconvert on a laptop CPU: 44 s wall time for the whole notebook; case 3 takes 20 to 35 s, each other case under 10 s. The notebook prints each case's success test in its context card; the slides leave it out, because naming the number is the third point.
+:::
+
+## Case 1: a detector that scores 0.97 on its test set
+
+| | |
+|---|-----------------------|
+| Data | 2000 records of 30 s, half earthquakes; 5 windows of 25 s each, shifted by 0.5 s |
+| Split | the 10 000 windows shuffled, then 60 / 20 / 20 |
+| Model | spectrum in 20 bands → 64 → 64 → 2 |
+| Claim | validation 0.962, test 0.971 |
+
+![](figs/mlgeo_4.7_whats_wrong/fig_01.png){.r-stretch}
+
+::: {.notes}
+Four minutes. Read the four rows aloud, then let the room look at the figure before saying anything. Synthetic local earthquakes (magnitude 1 to 4, 5 to 80 km) at one vertical seismometer, noise spectra that change from record to record; the new-events set is 1000 more records from the same generator with another seed, recorded "later", never used for a choice.
+
+What to let them notice, in this order. Panel (b): validation and test agree with each other (0.96, 0.97) and the new events score 0.76, on data drawn from the same magnitudes, distances and noise. Panel (c): in the test windows, 91 % of earthquakes with SNR 0.5 to 1 are detected; their peak amplitude is below the noise standard deviation. On the new events the same bin gives 42 %. Ask: is 91 % physically plausible? Panel (a) looks healthy, which is the point: the curves alone do not show this error.
+
+If the room is stuck, ask how much two windows of 25 s, shifted by 0.5 s, have in common, and where the five windows of one record went after the shuffle. Do not say "leakage" before someone does. Collect two or three diagnoses, each with the panel that supports it.
+:::
+
+## Case 1: what went wrong
+
+![](figs/mlgeo_4.7_whats_wrong/fig_03.png){.r-stretch}
+
+::: {.takeaway}
+Windows of one record fell on both sides of the split. Split the records first: validation 0.779, new events 0.792.
+:::
+
+::: {.notes}
+Before and after, accuracy: validation 0.962 as run, 0.779 with records split first; new events 0.761 as run, 0.792 with records split first.
+
+The five windows of a record overlap by at least 23 of their 25 s, so they share the earthquake and the noise. In the researcher's split, 97.5 % of validation windows had a window of their own record in training: the network learned to recognize records. Splitting the 2000 records 60 / 20 / 20 first and cutting windows inside each part brings validation (0.779) and new events (0.792) within 0.06 of each other, the success test (about 2.5 standard errors for 400 validation and 1000 new records). The number to report is 0.792, the new-events accuracy, not 0.97. Dropping the shifted copies (one window per record) also passes: validation 0.775, new events 0.790.
+
+A team that proposes early stopping: after 5 epochs on the researcher's split, validation and new events both read 0.790, but 97.5 % of the validation windows still have their record in training. The evaluation also checks that no record sits on both sides, and fails it.
+
+Point at panel (b): with an honest validation set the validation loss is lowest after the second epoch and then rises. The network overfits, and the leaky split had hidden it; that is the next step (D6).
+
+Rubric: A3 (name the deployment axis: new earthquakes), A4 (split along it: by event, before augmenting), E5 (one test on new events not used for any choice). Real data: one earthquake at several stations or on three components; overlapping windows of continuous records; repeating earthquakes; pixels of one satellite scene (Ploton et al., 2020).
+
+Numbers: notebook "What went wrong?", case 1, seeds 1 (records), 2 (new events), 0 (split and weights).
+:::
+
+## Case 2: the network calls every rock granite
+
+| | |
+|---|-----------------------|
+| Data | 4,000 rocks: oxides in wt%, K in ppm, density in kg/m³, susceptibility in 10⁻⁶ SI |
+| Split | random, stratified: 2,400 / 800 / 800 |
+| Model | 9 → 32 → 32 → 3, SGD, learning rate 0.1, 40 epochs |
+| Claim | "validation 0.556: the measurements cannot separate the rocks" |
+
+![](figs/mlgeo_4.7_whats_wrong/fig_04.png){.r-stretch}
+
+::: {.notes}
+Four minutes. Granite, andesite and basalt from one continental arc; one row per specimen, nine columns, each in the unit its instrument reports (synthetic table, mlgeo_synth.geochem_table with a noise floor). Let the room notice, without naming anything: the loss stays between 0.92 and 0.95 for all 40 epochs; 797 of the 800 validation specimens are called granite, and granite is 55% of them. Ask someone to compute the loss of a model that predicts the class proportions for every rock: minus the sum of p ln p gives 0.928, the level of the flat curve. So the network learned the proportions and nothing about the rocks. Then ask: is the information missing from the nine columns, or is the network not using it? What one experiment would tell? (A logistic regression on the same spreadsheet: keep its 0.974 for the reveal.) If the room is stuck, ask what range of numbers each column spans. Do not say the word scaling. A team that answers "convert the units" has not found it yet: see the reveal notes.
+:::
+
+## Case 2: what went wrong
+
+![](figs/mlgeo_4.7_whats_wrong/fig_06.png){.r-stretch}
+
+::: {.takeaway}
+Columns from 0.01 to 73,000 entered the network unscaled. Standardized on the training rows: test accuracy 0.985 instead of 0.557, andesite recall 0.939 instead of 0.
+:::
+
+::: {.notes}
+Before and after, on the 800 held-out test specimens: as run (raw columns, SGD), last training loss 0.923, test accuracy 0.557, andesite recall 0.000; standardized columns, SGD, 0.051, 0.985 and 0.939. The researcher's claim quoted the validation accuracy, 0.556.
+
+Cause: on the first batch, the gradient of a first-layer weight is its neuron's error signal times its input, so the potassium weights (ppm) received gradients 391 times those of SiO2, density 43 times, susceptibility 14 times. The first SGD updates threw those weights so far that 29 of the 32 first-layer ReLUs output zero for every training specimen; the last-layer bias then learned the class proportions (loss 0.923 against 0.928). Fix: standardize each column with the 9 means and 9 standard deviations of the 2,400 training specimens, the same 18 numbers applied to validation, test and new specimens (rubric A5).
+
+Fixes that fail: Adam on the raw columns, learning rate 0.001, 40 epochs: test accuracy 0.863, andesite recall 0.122; after 200 epochs still 0.926 and 0.683. Converting back to wt% and g/cm³ fails too (0.554): consistent units are not standardized inputs, and the training means of the columns still range from 0.74 to 62.5. Min-max scaling on the training rows passes (0.980 with seed 2; 0.975 to 0.983 over seeds 0 to 4).
+
+The evaluation grades the outcome on 800 test specimens: training loss below half of 0.928; test accuracy at least that of the logistic regression on the same spreadsheet (0.974); andesite recall at least the logistic's 0.854. Honest close: a logistic regression on standardized columns also reaches 0.985, so the network ties a linear model on this table (E3). Rubric items: C1.1, A5, A6, C1.4, E2, D4, D5, E3. Real data: majors in wt% next to traces in ppm; density next to resistivity over four decades in well logs.
+:::
+
+## Case 3: a swarm detector at 98% accuracy
+
+| | |
+|---|-----------------------|
+| Data | one volcano station, 7983 windows of 30 s (66.5 h), 183 earthquakes |
+| Split | in time: 50% training, 25% validation, last 16.6 h test |
+| Model | small convolutional network, fires at probability ≥ 0.5 |
+| Claim | "test accuracy 0.98, ready for the observatory" |
+
+![](figs/mlgeo_4.7_whats_wrong/fig_07.png){.r-stretch}
+
+::: {.notes}
+Four minutes. Read the claim aloud, then show the figure and say nothing for a moment. Let the room find it: the learning curves look fine, both fall and flatten together, so the eye goes to the confusion matrix. Read it row by row with them: 1954 noise windows called noise, 42 earthquakes in the test hours, and the detector called none of them. If needed, ask: what accuracy does a detector get that never fires? 1954 of 1996 is 0.979, the number the researcher reported. Ask what two numbers the analyst on duty needs instead. The observatory's requirement, to give when teams propose their number: at least 3 of 4 earthquakes found, at most one false alarm per hour (24 per day). Do not name the fix yet. Synthetic record from mlgeo_synth.seismogram_dataset (seed 3; events with signal-to-noise ratio of 2 or more).
+:::
+
+## Case 3: what went wrong
+
+![](figs/mlgeo_4.7_whats_wrong/fig_09.png){.r-stretch}
+
+::: {.takeaway}
+Earthquakes are 2.3% of the windows, and calling every window noise lowers the loss most. Weighted loss, threshold 0.44 set on validation: 40 of 42 found, 18.8 false alarms per day.
+:::
+
+::: {.notes}
+Before and after, on the 16.6 test hours (42 earthquakes): accuracy 0.979 as run, 0.992 with the fix; recall 0.00 and 0.95; false alarms per day 0.0 and 18.8.
+
+Left panel, the researcher's detector along the test hours: the median earthquake scores 0.07 against 0.01 for noise, and 34 of the 42 score above every noise window, but none reaches the 0.5 line (highest 0.13). The network did learn to rank; the loss and the 0.5 threshold kept it silent. Right panel, the reference fix: each earthquake window weighted by the ratio of noise to earthquake windows in training (pos_weight), and the lowest threshold that keeps validation false alarms at or below 12 per day, 0.44 here (validation: recall 0.98, 11.5 per day). Accuracy moved from 0.979 to 0.992 and could not have told the two detectors apart.
+
+Fixes that pass the evaluation, which checks the requirement (recall 0.75, 24 false alarms per day) on validation and on test, same seeds: class weights at a threshold of 0.5 (test recall 0.93, 5.8 per day); batches resampled to hold as many earthquakes as noise windows, at 0.5 (0.95, 0.0 per day); the researcher's own network with a threshold of 0.04 chosen on validation (validation 0.84 and 15.9 per day, test 0.81 and 5.8). The threshold alone is marginal: at 0.05 the validation recall is 0.73, below the requirement where the choice is made, and the evaluation fails it although the test gives 0.79.
+
+Rubric items: A6 (majority-class baseline), D2 (class weights in the loss), E2 (confusion matrix and recall per class, accuracy against the majority class), D8 (threshold set on validation, test used once).
+:::
+
+## Case 4: beats persistence, until it does not
+
+| | |
+|---|-----------------------|
+| Data | daily east position of a station moving 12 mm/yr, 2015-2024 |
+| Split | train 2015-21, validation Apr/Aug/Dec 2015-21, test 2022-24 |
+| Model | last 30 days → 32 → 32 → tomorrow, tanh |
+| Claim | validation MAE 1.34 mm, persistence 1.44 mm |
+
+![](figs/mlgeo_4.7_whats_wrong/fig_10.png){.r-stretch}
+
+::: {.notes}
+Four minutes. Read the table aloud once, then let the room look at the figure. Synthetic station (mlgeo_synth.gnss_series, seed 4): steady plate motion of 12 mm/yr, an annual loading cycle, flicker noise. Panel a: training and validation curves lie on top of each other, so nothing looks wrong in training. Panel b: the red forecast follows the grey observations until early 2022, then falls below them. Let someone notice the shaded band (the range of positions in the training targets) and that the red line keeps rising, but more slowly than the observations, once it is above the band. The printed test numbers in the notebook: network 8.57 mm against persistence 1.53 mm on 2022-2024, and 3.06, 8.19, 14.46 mm in 2022, 2023, 2024. Ask: what differs between a validation day and a test day besides the date? Do not name the cause; collect one-sentence diagnoses.
+:::
+
+## Case 4: what went wrong
+
+![](figs/mlgeo_4.7_whats_wrong/fig_12.png){.r-stretch}
+
+::: {.takeaway}
+Test positions lie above every position seen in training. Forecasting the daily change: test MAE 1.31 mm (persistence 1.53, researcher 8.57), 2024/2022 ratio 1.02.
+:::
+
+::: {.notes}
+Before and after, test 2022-2024: MAE 1.53 mm for persistence (2024/2022 ratio 1.03), 8.57 mm for the researcher (ratio 4.72), 1.31 mm for the daily-change forecast (ratio 1.02).
+
+Cause: the station keeps moving east, so 97% of the test targets (79 to 124 mm) lie above the top of the training targets (83 mm). Above 83 mm the network has no training targets, so its forecast is an extrapolation: it keeps rising, at about 6.4 mm/yr instead of the station's 12.1 (yearly mean forecast 87.3, 95.0, 100.1 mm against observed 90.3, 103.2, 114.6 mm), and reaches 102.5 mm when the station is at 124.0 mm. Validation months were inside 2015-2021, so inside the training range: validation could not see it.
+
+Fix: inputs are the last 30 days relative to today, the target is tomorrow's change; add the change to today's position. A daily change in 2024 looks like one in 2015. The reference fix also validates on 2021, after its training years 2015-2020 (rubric A4); with the researcher's validation months the same target gives 1.31 mm and 1.03, so the target decided the test. Removing a trend fitted on 2015-2021 only also passes (MAE 1.34 mm, ratio 1.06).
+
+If a team names the validation months: their 30-day inputs reach back into the training month before, so the first days of each validation month share inputs with training samples. That is a real but minor leak, worth the point for the split, not for the cause: validating on 2021 with the position still as the target fails as before (14.14 mm, ratio 3.66).
+
+Success test: test MAE at least 5% below persistence, and 2024 MAE at most 1.2 times 2022 MAE. Rubric: A7 (range check; predict a change or anomaly), A6 and C3.3 (persistence baseline), A4 (validate on later times), E5 (test along the deployment axis). Real data with the same behavior: GNSS under plate motion, Mauna Loa CO2 (notebook 4.10), aquifer subsidence, sea level.
+:::
+
+## Case 5: the training loss climbs back up
+
+| | |
+|---|-----------------------|
+| Data | 3000 igneous rocks, 9 measurements, 3 rock types (synthetic) |
+| Split | random, 2250 training / 750 validation |
+| Model | 9 → 64 → 64 → 3, Adam 0.001, 30 epochs, own epoch loop |
+| Claim | "validation 0.939, below logistic regression (0.951)" |
+
+![](figs/mlgeo_4.7_whats_wrong/fig_13.png){.r-stretch}
+
+::: {.notes}
+Two minutes on this slide, two on the next. Say first that A and B use the same rocks, model, seed and learning rate. Read the claim aloud: the researcher concludes that hidden layers hurt on this table and reports the linear model. Then let the room look before saying anything.
+
+What to let them notice, in this order:
+
+1. Panel A against panel B. Same data, model, seed and learning rate, yet the researcher's training loss reaches its low at epoch 5 (0.182), then jumps between epochs and ends at 0.311. The colleague's falls smoothly to 0.105. A network that sees the same 2250 samples has no reason to fit them worse with more training.
+2. The validation curve in A follows the training curve up and down. Neither the data nor overfitting explains a training loss that rises.
+3. Panel C. The size of the gradient the optimizer receives grows from 0.84 at the first update to 64.77 at update 540; the colleague's falls to 0.16. Ask: what should the gradient do near a minimum of the loss?
+
+If the room says "learning rate too high", ask what panel C would look like then, and point out that B uses the same learning rate. Then show the researcher's loop on the next slide.
+:::
+
+## Case 5: the researcher's epoch loop
+
+```python
+def c5_researcher_epoch(model, opt, criterion, X, y, batch_size, g):
+    order = torch.randperm(len(X), generator=g)
+    for i in range(0, len(X), batch_size):
+        idx = order[i:i + batch_size]
+        loss = criterion(model(X[idx]), y[idx])
+        loss.backward()
+        opt.step()
+```
+
+::: {.takeaway}
+Compare it with the loop you wrote in 4.7 section 2.4: one update per batch, from the loss of that batch.
+:::
+
+::: {.notes}
+Copied from the case 5 cell of the game notebook; the course's train() calls it once per epoch. Give the room a minute to compare it with the four lines of 4.7 section 2.4 from memory. Do not point at the missing line; ask what .grad holds when loss.backward() runs for the second batch.
+:::
+
+## Case 5: what went wrong
+
+![](figs/mlgeo_4.7_whats_wrong/fig_15.png){.r-stretch}
+
+::: {.takeaway}
+No `opt.zero_grad()`: each update used the sum of all gradients since the start. Fixed: validation 0.953, last training loss 0.105.
+:::
+
+::: {.notes}
+Before and after: validation accuracy 0.939 as run, 0.953 with the fixed loop; training loss at the last epoch 0.311 and 0.105; epochs where the training loss rises by more than 10%, 8 and 0.
+
+Cause: PyTorch adds each new gradient to the one already stored in `.grad`. Without `opt.zero_grad()` before `loss.backward()`, the update at batch k uses the sum of the gradients of all k batches since the start. Adam divides each step by a running size of the gradient, so the steps do not blow up, but their direction follows old batches more than the current one; the network passes its minimum and does not settle. The checkpoint of `train()` kept epoch 5, which is why the validation accuracy looked only a little low.
+
+Fix: `opt.zero_grad()` at the top of each batch, or pass the course's `one_epoch` to `train()`. With the same seed the fixed run gives exactly the colleague's numbers (0.953, 0.105, no rise above 10%). Lowering the learning rate to 0.0001 with the loop unchanged does not pass: 0.939 validation accuracy and 0.170 training loss at the last epoch.
+
+The claim: after the fix, the network (0.953) and logistic regression (0.951) tie; one standard error on 750 validation samples is 0.008. The validation set also chose the epoch, so the notebook checks a new draw of 3000 rocks (seed 55): 0.944 against 0.942, still a tie. The researcher's conclusion that hidden layers hurt came from the error in the loop, not from the rocks.
+
+Rubric items: D3 (each update uses the mean loss of one batch), D4 (training and validation loss at every epoch exposed the error), D5 (an erratic curve looks like a learning-rate problem; changing the learning rate does not cure this one), E3 and F4 (a network-versus-baseline claim needs a training run you trust, and a difference this small is a tie).
+
+Where it shows up in real data: custom loops that sum gradients over several batches on purpose, for 3D seismic volumes, long continuous seismograms or multi-band satellite scenes where only a few samples fit in memory. The line that clears the gradients moves or goes missing.
+:::
+
+## The five errors
+
+| | Symptom | Cause | Check of the fix |
+|-|--------|--------|--------|
+| 1 | test 0.97, new events 0.76 | windows cut before the split | validation ≈ new events |
+| 2 | every rock called granite | unscaled ppm next to wt% | test 0.985 against 0.974 (raw-column logistic); andesite recall 0.939 |
+| 3 | 0 of 42 earthquakes found | rare class, unweighted loss | recall, false alarms/day |
+| 4 | test error grows each year | beyond the training range | error flat 2022 to 2024 |
+| 5 | loss rises after epoch 5 | no `opt.zero_grad()` | the colleague's curve |
+
+::: {.notes}
+The five checks share one idea: before running a fix, name the number that would show it worked, and compute it on data no choice was tuned on. Case 1, no record on both sides of the split, and validation 0.779 against new events 0.792 (rubric A3, A4, E5). Case 2, test accuracy 0.985 against 0.974 for the logistic regression on the raw columns, andesite recall 0.939; a logistic regression on standardized columns also reaches 0.985, so the network ties it (C1.1, A5, A6, E2). Case 3, recall 0.95 with 18.8 false alarms per day on test, after the requirement held on validation (A6, D2, E2, D8). Case 4, test MAE 1.31 mm against 1.53 mm for persistence, 2024/2022 ratio 1.02 (A7, A4, A6, E5). Case 5, validation accuracy 0.953, last training loss 0.105, no rising epoch (D3, D4, D5, E3). The table is also at the end of the notebook. Then three slides on how much to trust a prediction, before the lab.
 :::
 
 ## This lecture in the literature
 
 {{< include refs/lec25_refs.qmd >}}
 
-::: {.takeaway}
-Both methods are canon. Which one your project needs is a measurement, not a doctrine — today you make it.
-:::
-
 ::: {.notes}
-Two minutes. Lakshminarayanan: deep ensembles — train the same architecture from several seeds, use the disagreement; the standard expensive method, and the notebook cites it. Gal & Ghahramani: MC dropout — keep dropout active at prediction time, sample the network many times; one training run, and the notebook cites it too. Guo is the cautionary tale: nobody had audited the confidences of modern networks until 2017, and they were far too sure of themselves — calibration went unmeasured while the field celebrated accuracy. Ovadia is the large-scale head-to-head under distribution shift, where ensembles genuinely earn their cost — useful context for why our small-MLP verdict below is not a general law. That tension — method reputation vs measured behavior on your task — is today's lab.
+Two minutes. Lakshminarayanan et al. (2017): deep ensembles, the same architecture trained from several seeds; notebook 4.7 uses five members. Gal and Ghahramani (2016): MC dropout, one training run, many passes with dropout on at prediction time; the notebook uses 50 passes. Guo et al. (2017) measured the gap between stated confidence and accuracy on modern deep classifiers and found them overconfident. Ovadia et al. (2019) compared the methods on test sets shifted away from the training data; ensembles did best on most shifts. Our network is small (two hidden layers, nine features), so the results below can differ from those large-network results.
 :::
 
-## Five training runs vs one
-
-| | test accuracy | ECE | models trained |
-|---|---|---|---|
-| Deep ensemble (5 members) | 0.952 | **0.010** | 5 |
-| MC dropout (T = 50 passes) | 0.953 | 0.017 | **1** |
-
-::: {.dim}
-ECE, expected calibration error: the average gap between stated confidence and observed accuracy. The 50 dropout passes are the cheap side; training runs are the expensive one.
-:::
-
-::: {.takeaway}
-On this task, the single dropout model matched the 5-member ensemble on accuracy at a fifth of the training cost; the ensemble was better calibrated. The table is a budget decision.
-:::
-
-::: {.notes}
-The honest comparison: same data, same test set, cost stated next to the scores. MC dropout matches on accuracy (the 0.001 gap sits inside a single run's seed spread), is a little worse on calibration (ECE 0.017 against 0.010), and draws a similar discrimination curve: accuracy falls to about 0.8 in the highest-spread quintile for both (read from the 4.7 figure). When one training run takes a week, this table is a budget decision. Why ensembles survive in practice anyway: their documented calibration advantage appears on large networks under distribution shift (the Ovadia result), members train in parallel, and their disagreement comes from genuinely independent solutions — the property the out-of-range experiment uses. The final-project milestone asks for one of these two analyses on your own model.
-:::
-
-## Calibration is a measurement, not a method property
+## Stated confidence against observed accuracy
 
 ![](figs/mlgeo_4.7_ModelTraining/fig_14.png){.r-stretch}
 
 ::: {.takeaway}
-An earlier draft of the book claimed the ensemble improves calibration. The measurement said no — on this task there was nothing to fix. "Well calibrated" is a number you attach after running the cell. Synthetic lithology table (mlgeo_synth).
+5-member ensemble: test accuracy 0.952, ECE 0.010. One MC dropout model: 0.953, ECE 0.017. In the fifth of samples with the largest spread, accuracy is about 0.8 for both.
 :::
 
 ::: {.notes}
-Synthetic lithology task (mlgeo_synth), clean test set. Left: reliability — bin samples by stated confidence, plot observed accuracy; the diagonal is honesty; both methods stay close to it, ECE 0.010 for the ensemble and 0.017 for MC dropout; a single member also scores 0.010, so the ensemble fixed nothing. Right: discrimination — bin by spread, watch accuracy fall across quintiles; both fall the same way. Keep the two diagnostics distinct in write-ups: the quintile plot answers "can I trust the ranking?" (routing samples to an analyst — only order matters); the reliability diagram answers "can I trust the number?" (required whenever the probability feeds a decision threshold someone else owns — lesson 3.6's warning). Reporting one as evidence for the other is the exact error the earlier draft contained, and it survives peer review depressingly often. The published literature's ensemble-calibration advantage is real on large networks under shift; our two-layer MLP was simply not miscalibrated enough to fix. Both claims can be true — that is the point.
+Notebook 4.7 sections 6.1 to 6.3, the rock-type task, same 1500 test samples for both methods. Ensemble members use seeds 100 to 104; the dropout model uses seed 150 for training and 151 for the 50 prediction passes. ECE, expected calibration error: the mean gap between stated confidence and observed accuracy, weighted by the number of samples in each confidence bin. Accuracy: 0.952 against 0.953 is a tie, since one standard error of an accuracy near 0.95 on 1500 test samples is about 0.0055. Cost: five training runs against one; at prediction time, 5 passes against 50. When one training run takes a week, the single dropout model is the affordable option.
+
+Left, reliability diagram: bin the test samples by the confidence of the predicted class (between 1/3 and 1 for three classes) and plot the fraction correct in each bin; the dashed diagonal is a perfect match. Right, discrimination: split the test samples into five equal groups by the spread of the predictions and plot the accuracy in each group; about 0.8 in the highest group is read from the figure. Discrimination: does the spread rank the samples by their risk of error? That is enough to send the uncertain samples to an analyst. Calibration: when the model says 80%, is it right 80% of the time? That is needed whenever someone applies a threshold to the probability (lesson 3.6). On this task a single member already scores ECE 0.010 and the ensemble mean also 0.010, so there was no gap to close; larger networks under distribution shift do show the gain (Ovadia et al., 2019). The final-project milestone asks for one of these two analyses on the team's own model.
 :::
 
-## Out of range: does disagreement warn you?
+## Error and disagreement past the training range
 
 ![](figs/mlgeo_4.7_ModelTraining/out_of_range_slide.png){.r-stretch}
 
 ::: {.takeaway}
-Disagreement flagged 73 of the 74 extrapolation errors. The one silent failure is today's discussion: its features drifted into a *neighboring* class's familiar territory, so all five members confidently agreed — on the wrong label.
+Error rate: 0.050 in the trained range, 0.076 at 1 to 2 standard deviations, 0.085 beyond. Mean disagreement: 0.011, 0.015, 0.019.
 :::
 
 ::: {.notes}
-The setup: the field campaign mapped only typical granites, basalts, andesites — training keeps samples within one standard deviation of each unit's typical composition — then the test draw spans the full range, including compositions the model never saw. Error rises by more than half across the training bound (5.0% → 7.6% → 8.5%); mean disagreement rises with it. The mechanism to memorize is the one failure the flag missed: an extreme composition that came to *look* familiar. Disagreement flags unfamiliar regions of feature space; it cannot flag a sample whose label changed while its features landed somewhere the model knows. Under a larger shift, that one sample becomes a population. Second caution from the notebook's scatter: the in-range and out-of-range disagreement distributions overlap heavily — no threshold on the spread reconstructs the training bound. The bound is metadata only you have. Connect back to 3.8: interpolation and extrapolation are different claims, and the split decides which claim your score supports.
+Notebook 4.7 section 6.4; numbers read from its executed output (the out-of-range table). The field campaign is assumed to have mapped only typical rocks: training keeps the 2723 of 4000 samples (seed 40) whose SiO2 is within one standard deviation of their rock type's mean, and the test set is a new draw of 3000 samples (seed 41) over the full range. Within the trained range: 2046 samples; 1 to 2 standard deviations: 824; more than 2: 130. Five ensemble members, seeds 200 to 204.
+
+Both quantities rise past the bound, but the mean disagreement moves by less than 0.01, while single samples on both sides range from 0 to above 0.1 (left panel of the notebook figure). Section 6.4 of 4.7 also discusses an error on which all five members agreed: its composition sits where the training data of a neighboring rock type lie. Disagreement marks compositions unlike the training data; it cannot mark a sample that looks like the training data of another class. The training range is information the person who built the data set has and the model does not. For final projects: one sentence in the report giving the ranges the training data covered, next to every score. Ask each team to draft it during synthesis. Connect to 3.8: interpolation and extrapolation are different claims, and the split decides which one a score supports.
 :::
 
-## Your training distribution is a contract
-
-- Every number this lab produced is valid **inside** the ranges the training data covered
-- No diagnostic computed in range certifies behavior out of range
-- State the ranges when you release the model; predictions beyond them are unwarranted until labels say otherwise
-
-::: {.takeaway}
-The range statement belongs next to the model, in writing — it cannot be inferred from the model's behavior.
-:::
-
-::: {.notes}
-This is the slide to hold for a beat. Deployment breaks the in-range assumption routinely: the mapped area ends, the next pluton is more evolved than anything in the survey, the new station sits on softer ground. Accuracy, ECE, the quintile plots — all terms of a contract whose jurisdiction is the training ranges. For final projects this becomes a required sentence in the report: the ranges your training data covered, stated alongside every score. Ask each team to draft that sentence during synthesis.
-:::
-
-## Now run it yourself — resume 4.7 at section 4
+## Now run it yourself: resume 4.7 at section 4
 
 1. Restart the kernel; run sections 1 and 2; continue from **section 4**
 2. Width and depth (§4); starting weights, learning rate, batch size, early stopping (§5)
 3. §6: the 5-member ensemble and MC dropout; reliability and quintile diagnostics
-4. The out-of-range experiment: find the silent failure and explain its mechanism
-5. §7: the six broken runs — diagnose before opening the solution
+4. The out-of-range experiment: find the error the five members agree on, and explain it
+5. §7: the six broken runs; diagnose from the curves before opening the solution
 
 ::: {.dim}
 Wed: forecasting shootout (4.9), leaderboard opens · Ch 5 quiz closes Thu Dec 3 · HW-DL due Fri Dec 4
 :::
 
 ::: {.notes}
-Timing for the 80-minute block (10:00–11:20): no pulse talks on 4.7 lab days; deck ~10 min, lab ~60 min, synthesis ~10 min — collect each team's one-sentence training-range contract, and one diagnosis from the six broken runs. The six broken runs are the exam real projects keep administering: overfitting, leakage, learning rate too high/too low, label noise, underfitting — curves first, code after. Implementation names live in the notebook (dropout stays in train() mode for MC passes; reliability helper computes ECE). Students short on time: prioritize tasks 3–4 (the uncertainty arc of today's deck); §4–5 sweeps can be homework-adjacent since HW-DL exercises the same decisions on real seismograms.
+Timing for the 80 minutes (10:00 to 11:20): "what went wrong?" game about 45 minutes (10:00 to 10:45), on notebook book/Chapter4-DeepLearning/mlgeo_4.7_whats_wrong.ipynb: five training runs, each with a hidden error; teams diagnose the error, propose a fix and say how they would check that the fix worked. Uncertainty and the training range, three slides, about 10 minutes (10:45 to 10:55). Lab on 4.7 about 15 minutes (10:55 to 11:10); synthesis about 10 minutes (11:10 to 11:20). In synthesis collect each team's sentence on the composition range of the training data, and one diagnosis from the game. No pulse talks on 4.7 lab days. Students short on time: do tasks 3 and 4 in class; the sweeps of sections 4 and 5 can be finished outside class, since HW-DL exercises the same decisions on real seismograms. Implementation details live in the notebook (dropout stays in train() mode for the MC passes; the reliability helper computes ECE).
 :::

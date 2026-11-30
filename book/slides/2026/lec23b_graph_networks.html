@@ -547,6 +547,387 @@
           display:block!important;
       }</style></aside>
 </section>
+<section id="second-run-through-a-river-network" class="slide level2">
+<h2>Second run through: a river network</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 22%">
+<col style="width: 36%">
+<col style="width: 42%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Step</th>
+<th>Seismic network (4.5)</th>
+<th>River basin</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Node</td>
+<td>a station</td>
+<td>a stream gauge</td>
+</tr>
+<tr class="even">
+<td>Edge</td>
+<td>6 nearest, no direction</td>
+<td>a reach, flows downstream</td>
+</tr>
+<tr class="odd">
+<td>One sample</td>
+<td>one earthquake</td>
+<td>one storm day</td>
+</tr>
+<tr class="even">
+<td>Inputs per node</td>
+<td>log10 PGA, mask flag</td>
+<td>log10 Q, mask flag, rain, area</td>
+</tr>
+<tr class="odd">
+<td>Baseline</td>
+<td>inverse-distance weighting</td>
+<td>drainage-area ratio</td>
+</tr>
+<tr class="even">
+<td>Deployment test</td>
+<td>10 new stations</td>
+<td>a new basin</td>
+</tr>
+</tbody>
+</table>
+<div class="takeaway">
+<p>The same six steps: data, graph, baseline, models, leaderboard, deployment test. Only the physics of the network changes.</p>
+</div>
+<aside class="notes">
+<p>Rows not on the slide: hidden per sample, 8 to 12 of 40 stations against 10 to 15 of 50 gauges; the unknown local term, the station term against the soil term; the river baseline also comes with rainfall (area x rainfall ratio). 1 minute; the bridge from the seismic leaderboard. Everything after this slide is synthetic, made by figscripts/lec23b_river.py, so every term is known, as in mlgeo_synth for the earthquakes. A stream gauge records water level every few minutes; a rating curve converts it to discharge, Q, in m3/s, and we use the daily mean. The station term of the seismic case becomes a soil term: how much of the rain a subcatchment sheds as runoff (log10, standard deviation 0.15 in the generator). Unlike a station term, a soil term travels: a gauge downstream sees the area-weighted average soil of everything upstream, so headwater gauges, which carry the full term of one subcatchment, are the hardest. The event term becomes the wetness of the basin on that day (log10, standard deviation 0.15, carried from day to day). Hidden gauges: 20 to 30% of 50, so 10 to 15 per day (numbers.json, split.masked_per_sample). Same networks, same training loop, same seeds 0, 1, 2 as lec23b_gnn_numbers.py. Source: figs/lec23b_river/numbers.json, keys generator, data, split.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="the-data-one-storm-day-on-a-river-basin" class="slide level2">
+<h2>The data: one storm day on a river basin</h2>
+<img data-src="figs/lec23b_river/basin_map.png" class="r-stretch">
+<div class="credit">
+<p>Synthetic basin (figscripts/lec23b_river.py, seed 3), test day 943. Line width: drainage area. Left color: the smooth storm field.</p>
+</div>
+<div class="takeaway">
+<p>On this test day discharge spans 1.5 to 465 m³/s. The question: log10 Q at the 15 hidden gauges, from the 35 that reported and the rain on every subcatchment.</p>
+</div>
+<aside class="notes">
+<p>2 minutes; geoscience first. Left: a storm with a peak of 105 mm/day and a radius of 22 km sits over the lower basin, on a background of 3.8 mm/day, so the colored field tops out at 109 mm/day. Each subcatchment’s rain is that field times a random factor (standard deviation 0.08 in log10, about 20%), so the rain the networks receive ranges from 10.5 to 128 mm/day (numbers.json, figures.map, test day 943, the wettest test day). Line width is drainage area, the land upstream of each gauge: 19 km² at the smallest headwater gauge, 1,840 km² at the outlet. Right: the discharge that day, open circles hidden. The basin: 50 gauges, 13 headwater gauges, 12 confluences, at most 10 reaches from a headwater to the outlet (numbers.json, data). The record is 1,000 storm days in sequence, a sample of storm days and not a climate record: every day has a storm (median peak 39 mm/day) on a basin-wide background (median 3.0 mm/day), so basin-mean rain never drops below 2.1 mm/day, and read as a climate it would total 8,670 mm a year (numbers.json, data.climate). There is no baseflow and no recession; only the basin wetness carries memory from day to day, which is why we split by blocks of days. Median outlet discharge: 112 m³/s. Discharge at a gauge = runoff of its own subcatchment + 0.99 × the discharge arriving from upstream: water is conserved except for a 1% loss per reach. Gauge error: 10% (0.04 in log10). The split, in time order: 700 days train, 150 validation, 150 test. 7,470 hidden test values (4 sets of hidden gauges per test day). On the map, line width grows with drainage area, from 19 to 1,840 km². Generator assumptions: docstring of figscripts/lec23b_river.py.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="the-graph-given-by-the-terrain-and-directed" class="slide level2">
+<h2>The graph: given by the terrain, and directed</h2>
+<img data-src="figs/lec23b_river/two_graphs.png" class="r-stretch">
+<div class="credit">
+<p>Left: mlgeo_synth seismic network of notebook 4.5 (40 training stations). Right: synthetic river basin (figscripts/lec23b_river.py, basin seed 3).</p>
+</div>
+<div class="takeaway">
+<p>The station graph was a choice (k = 6, no direction). The river graph is given by the terrain: 49 reaches, 1 to 3 neighbors per gauge, and water flows one way.</p>
+</div>
+<aside class="notes">
+<p>2 minutes. Left: the 6-nearest-neighbor graph of notebook 4.5, 284 directed edges, 6 to 10 neighbors per station, recomputed in the script and checked against figs/lec23b_gnn/numbers.json. Right: the river tree. A gauge has 1 neighbor at a headwater, 2 along a reach or at this outlet (it sits below a confluence and has no neighbor downstream), 3 below a confluence (numbers.json, graph: degree 1 to 3, mean 1.96; data.outlet_upstream_neighbors = 2). Each reach becomes two directed edges, 98 in all, so information can travel up and down the river; each edge carries three numbers: a flag that says whether the message flows downstream, the log10 ratio of the two drainage areas, and the reach length divided by 10 km. One change from the seismic layer: the messages arriving at a gauge are summed, not averaged. It is motivated by flow accumulation, the sum a DEM tool computes cell by cell, but it is only shaped like it: the sum adds messages from upstream and downstream neighbors alike (direction is an edge feature), each message is a learned function, and 2 layers reach 2 reaches, not the 10 from the farthest headwater to the outlet. Whether the network uses the sum that way is up to training. The test: on basin A, sum 0.056 ± 0.001 against mean 0.057 ± 0.001; on basin B the mean did better, 0.122 ± 0.004 against 0.132 ± 0.009 (numbers.json, leaderboard and deployment_basin_B). The farthest two gauges are 19 reaches apart (graph.hops_diameter).</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="leaderboard-hidden-gauges-three-seeds" class="slide level2">
+<h2>Leaderboard: hidden gauges, three seeds</h2>
+<img data-src="figs/lec23b_river/leaderboard.png" class="r-stretch">
+<div class="credit">
+<p>Synthetic basin (figscripts/lec23b_river.py, seed 3): 7,470 hidden test values. Networks: seeds 0, 1, 2 (white dots), mean ± sample std.</p>
+</div>
+<div class="takeaway">
+<p>Message passing (0.049 to 0.056) beats both area ratios (0.090; 0.072 with rainfall). As for the stations, fully connected is best on one fixed basin (0.043).</p>
+</div>
+<aside class="notes">
+<p>3 minutes. Mean absolute error of log10 Q over the 7,470 hidden test values, mean ± sample standard deviation over seeds 0, 1, 2, the metric of the seismic leaderboard.</p>
+<table class="caption-top" style="width:100%;">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th>MAE</th>
+<th>factor</th>
+<th>RMSE</th>
+<th>weights</th>
+<th>seconds</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>fully connected</td>
+<td>0.043 ± 0.002</td>
+<td>1.10</td>
+<td>0.054</td>
+<td>48,690</td>
+<td>2.4</td>
+</tr>
+<tr class="even">
+<td>message passing, 8 layers</td>
+<td>0.049 ± 0.001</td>
+<td>1.12</td>
+<td>0.064</td>
+<td>24,097</td>
+<td>72</td>
+</tr>
+<tr class="odd">
+<td>message passing, 4 layers</td>
+<td>0.052 ± 0.002</td>
+<td>1.13</td>
+<td>0.067</td>
+<td>11,169</td>
+<td>36</td>
+</tr>
+<tr class="even">
+<td>message passing, 2 layers</td>
+<td>0.056 ± 0.001</td>
+<td>1.14</td>
+<td>0.073</td>
+<td>4,705</td>
+<td>18</td>
+</tr>
+<tr class="odd">
+<td>message passing, 2 layers, mean (seismic layer)</td>
+<td>0.057 ± 0.001</td>
+<td>1.14</td>
+<td>0.075</td>
+<td>4,705</td>
+<td>18</td>
+</tr>
+<tr class="even">
+<td>area × rainfall ratio</td>
+<td>0.072</td>
+<td>1.18</td>
+<td>0.104</td>
+<td>0</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>drainage-area ratio</td>
+<td>0.090</td>
+<td>1.23</td>
+<td>0.131</td>
+<td>0</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>graph convolution</td>
+<td>0.158 ± 0.002</td>
+<td>1.44</td>
+<td>0.214</td>
+<td>1,249</td>
+<td>7.8</td>
+</tr>
+<tr class="odd">
+<td>mean of reporting gauges</td>
+<td>0.469</td>
+<td>2.95</td>
+<td>0.582</td>
+<td>0</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Floors: 0.032 is the gauge error alone; 0.071 is what is left if rain, wetness and routing are known but every soil term is set to the basin average. Rainfall: the networks get the true rainfall of every subcatchment, hidden gauges included (assumed perfect, as from an ideal radar); the drainage-area ratio uses none. The area × rainfall ratio also scales by the ratio of mean rainfall over the two drainage areas, so it uses the same information; it lands at floor 1. Going below floor 1 means a method recovered the soil terms, either from training history or from the gauges downstream that day, as the seismic networks learned station terms. The area ratio does best where it should: 0.062 when the two drainage areas are within a factor of 1.5 (4,470 values), still above the networks there (0.045 to 0.049); 0.132 when they differ more (3,000), and 0.162 when the nearest gauge sits on another branch (233), where the area × rainfall ratio gives 0.096 (numbers.json, error_by_case). In practice a hydrologist uses it only with a gauge on the same river and a similar drainage area; we applied it everywhere, with area ratios from 0.035 to 18.4 (numbers.json, area_ratio_use), so 0.090 includes cases nobody would attempt. And the generator makes runoff exactly proportional to area, the method’s own assumption, which favors it; real flood flows often grow more slowly than area. The graph convolution (0.158) loses to both ratios, likely because it averages upstream and downstream neighbors with fixed weights and no direction, which smooths a quantity that jumps at every confluence; it also has no edge features and the fewest weights, and no run tested the cause. Every graph-network run (15 of 15) reached the 200-epoch limit with its best epoch between 189 and 199, so it was still improving and its score is an upper bound; the fully connected network stopped early in 2 of 3 runs (numbers.json, epoch_limit). The ranking of fully connected over message passing, and the gain from 2 to 8 layers, could change with longer training; we kept the limit of the seismic deck. Training seconds: mean of 3 runs, 4 runs at a time on one laptop; they are rough, and two runs of the script differ by a few seconds. Source: numbers.json, leaderboard, baselines, floors, error_by_case, epoch_limit.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="how-far-information-travels-one-layer-one-reach" class="slide level2">
+<h2>How far information travels: one layer, one reach</h2>
+<img data-src="figs/lec23b_river/hops_layers.png" class="r-stretch">
+<div class="credit">
+<p>Synthetic basin (figscripts/lec23b_river.py, seed 3). Networks: mean ± sample std of seeds 0, 1, 2. Labels: test MAE, training seconds.</p>
+</div>
+<div class="takeaway">
+<p>At 3 or more reaches from a report, 8 layers cut the error from 0.137 to 0.091; the area ratio climbs to 0.171 (0.115 with rainfall). Fully connected stays flat.</p>
+</div>
+<aside class="notes">
+<p>2 minutes. The x axis: for each hidden gauge, the number of reaches to the nearest gauge that reported that day. With 20 to 30% hidden, most hidden gauges have a reporting neighbor: 6,759 of the 7,470 test values are 1 reach away, 628 are 2, and 83 are 3 or more (numbers.json, hidden_test_by_hops).</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Reaches to nearest report</th>
+<th>1</th>
+<th>2</th>
+<th>3 or more</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>drainage-area ratio</td>
+<td>0.085</td>
+<td>0.129</td>
+<td>0.171</td>
+</tr>
+<tr class="even">
+<td>area × rainfall ratio</td>
+<td>0.070</td>
+<td>0.087</td>
+<td>0.115</td>
+</tr>
+<tr class="odd">
+<td>floor 1</td>
+<td>0.070</td>
+<td>0.082</td>
+<td>0.088</td>
+</tr>
+<tr class="even">
+<td>message passing, 2 layers</td>
+<td>0.053</td>
+<td>0.078</td>
+<td>0.137</td>
+</tr>
+<tr class="odd">
+<td>message passing, 8 layers</td>
+<td>0.048</td>
+<td>0.062</td>
+<td>0.091</td>
+</tr>
+<tr class="even">
+<td>fully connected</td>
+<td>0.043</td>
+<td>0.046</td>
+<td>0.049</td>
+</tr>
+</tbody>
+</table>
+<p>The fully connected network reads the whole basin at once, so it stays flat. Right: over all hidden gauges, 0.056 ± 0.001, 0.052 ± 0.002 and 0.049 ± 0.001 for 2, 4 and 8 layers, for 4,705, 11,169 and 24,097 weights and 18, 36 and 72 s of training: twice the time per doubling. The gain is small on average because 90% of hidden gauges are one reach from a gauge; it is large where the information has to travel. All these runs stopped at the 200-epoch limit while still improving (previous slide), so the gap between 2 and 8 layers is measured at equal epochs, not at convergence. In the stations of 4.5, 3 layers did not beat 2 (0.132 against 0.137, inside the seed spread): there the shaking is correlated over a distance, here water is carried along a path. Source: numbers.json, error_by_hops, layers.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="a-new-basin-the-deployment-test" class="slide level2">
+<h2>A new basin: the deployment test</h2>
+<img data-src="figs/lec23b_river/new_basin.png" class="r-stretch">
+<div class="credit">
+<p>Synthetic basin B (figscripts/lec23b_river.py, seed 11): 10,521 hidden values; networks trained on basin A only.</p>
+</div>
+<div class="takeaway">
+<p>Graph networks run on basin B; fully connected cannot. None beats the area ratio (0.109; 0.091 with rainfall; best network 0.122), as none clearly beat IDW at new stations.</p>
+</div>
+<aside class="notes">
+<p>2 minutes; test 2. Basin B: a new random tree, 70 gauges, 2,614 km², new soil terms, 150 storm days, 10,521 hidden values, networks trained on basin A only and standardized with basin A’s numbers (numbers.json, deployment_basin_B). The fully connected network expects 200 inputs (50 gauges × 4) and raises an error. Thin black ticks in the figure: the same network on basin A.</p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th>basin A</th>
+<th>basin B</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>area × rainfall ratio</td>
+<td>0.072</td>
+<td>0.091</td>
+</tr>
+<tr class="even">
+<td>drainage-area ratio</td>
+<td>0.090</td>
+<td>0.109</td>
+</tr>
+<tr class="odd">
+<td>floor 1</td>
+<td>0.071</td>
+<td>0.099</td>
+</tr>
+<tr class="even">
+<td>message passing, 2 layers, mean (seismic layer)</td>
+<td>0.057</td>
+<td>0.122 ± 0.004</td>
+</tr>
+<tr class="odd">
+<td>message passing, 8 layers</td>
+<td>0.049</td>
+<td>0.123 ± 0.004</td>
+</tr>
+<tr class="even">
+<td>message passing, 2 layers</td>
+<td>0.056</td>
+<td>0.132 ± 0.009</td>
+</tr>
+<tr class="odd">
+<td>message passing, 4 layers</td>
+<td>0.052</td>
+<td>0.139 ± 0.014</td>
+</tr>
+<tr class="even">
+<td>graph convolution</td>
+<td>0.158</td>
+<td>0.255 ± 0.008</td>
+</tr>
+</tbody>
+</table>
+<p>Every message-passing network more than doubles its MAE (by a factor of 2.1 to 2.7); the graph convolution rises from 0.158 to 0.255. The order of 2 and 4 layers is inside the seed spread. The averaging layer of the seismic deck does slightly better than the sum on basin B, 0.122 against 0.123 for 8 summed layers, inside the seed spread and still above both area ratios: physics built into the architecture is a hypothesis to test. Floor 1 rises from 0.071 to 0.099: basin B is bushier, 47% of its hidden values are at headwater gauges against 26% in A, and a headwater gauge carries the soil term of one subcatchment, not an average. Drainage area is almost a name tag for each gauge in basin A (49 distinct values among 50 gauges, numbers.json, data.distinct_log10_drainage_areas_3_decimals), which is likely how the networks learned its soil terms; that is a likely mechanism, not a measured one. Those terms do not transfer. Basin B also has 5 gauges smaller or larger than any in A (4 below 19 km², 1 above 1,840 km²), 6.8% of its hidden values. By distance on basin B, the 8-layer network beats the plain area ratio beyond one reach (0.158 against 0.181 at 2 reaches, 0.165 against 0.176 at 3 or more) but not the area × rainfall ratio (0.146 and 0.141); at 1 reach both ratios win (0.099 and 0.083 against 0.118). Seismic parallel: at the 10 new stations IDW scored 0.200, message passing 0.233, and the graph convolution 0.199, a negligible difference from IDW (figs/lec23b_gnn/numbers.json, test2_new_stations).</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
 <section id="best-practices-graph-networks" class="slide level2">
 <h2>Best practices: graph networks</h2>
 <table class="caption-top">

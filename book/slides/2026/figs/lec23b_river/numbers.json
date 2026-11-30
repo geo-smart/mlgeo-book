@@ -1,0 +1,920 @@
+{
+ "source": "book/slides/2026/figscripts/lec23b_river.py (synthetic river basin; model code and training loop copied from figscripts/lec23b_gnn_numbers.py)",
+ "torch": "2.13.0",
+ "threads_per_run": 1,
+ "generator": {
+  "p_branch": 0.35,
+  "local_area_median_km2": 30.0,
+  "local_area_sigma_ln": 0.6,
+  "soil_term_sd_log10": 0.15,
+  "wetness_sd_log10": 0.15,
+  "wetness_ar1": 0.9,
+  "runoff_coefficient_median": 0.25,
+  "runoff_coefficient_cap": 0.95,
+  "loss_per_reach": 0.99,
+  "gauge_error_sd_log10": 0.04,
+  "n_days": 1000,
+  "split_days": [
+   700,
+   150,
+   150
+  ],
+  "basin_a": {
+   "seed": 3,
+   "nodes": 50
+  },
+  "basin_b": {
+   "seed": 11,
+   "nodes": 70
+  }
+ },
+ "data": {
+  "n_gauges": 50,
+  "n_headwaters": 13,
+  "n_confluences": 12,
+  "reaches_longest_path_to_outlet": 10,
+  "local_area_km2_min": 7.642933444802829,
+  "local_area_km2_max": 138.54818391761015,
+  "local_area_km2_median": 31.21847199694297,
+  "drainage_area_outlet_km2": 1839.726040599432,
+  "drainage_area_min_km2": 18.625450992409665,
+  "reach_km_median": 4.427139566116972,
+  "soil_term_sd_sample": 0.13128510275497454,
+  "soil_term_min": -0.26346906714389684,
+  "soil_term_max": 0.32633629839305905,
+  "rain_mm_day_median": 18.656175876542218,
+  "rain_mm_day_p99": 94.02994016270908,
+  "discharge_m3s_min": 0.03334725003758213,
+  "discharge_m3s_max": 1027.682921617222,
+  "discharge_outlet_m3s_median": 112.29501950830424,
+  "log10Q_min": -1.4769399741236104,
+  "log10Q_max": 3.011859139334935,
+  "runoff_coefficient_capped_fraction": 0.00238,
+  "wetness_sd_sample": 0.14153395346983033,
+  "distinct_log10_drainage_areas_3_decimals": 49,
+  "outlet_upstream_neighbors": 2,
+  "climate": {
+   "days_with_a_storm": 1000,
+   "basin_mean_rain_mm_day_median": 20.32025477524852,
+   "basin_mean_rain_mm_day_mean": 23.754466142183098,
+   "basin_mean_rain_mm_day_min": 2.1311995348613344,
+   "basin_mean_rain_mm_yr": 8670.38014189683,
+   "outlet_runoff_mm_day_mean": 6.803827236980392,
+   "outlet_runoff_mm_yr": 2483.396941497843,
+   "runoff_ratio": 0.2864230749811792,
+   "rain_subcatchment_day_max_mm": 312.0556790123114,
+   "background_rain_mm_day_median": 3.0027073763938548,
+   "storm_peak_mm_day_median": 38.8036872487348
+  }
+ },
+ "split": {
+  "days": {
+   "train": 700,
+   "validation": 150,
+   "test": 150
+  },
+  "samples": {
+   "train_per_epoch": 700,
+   "validation": 600,
+   "test": 600
+  },
+  "masks_per_day_validation_test": 4,
+  "masked_fraction": [
+   0.2,
+   0.3
+  ],
+  "masked_per_sample": [
+   10,
+   15
+  ],
+  "n_masked_test_values": 7470,
+  "standardization": {
+   "mu_log10Q": 0.8603958082879893,
+   "sd_log10Q": 0.6573915326084082,
+   "mu_log10P": 1.233246275477869,
+   "sd_log10P": 0.38499111032137534,
+   "mu_log10A": 2.154559655942144,
+   "sd_log10A": 0.47074553097847144
+  }
+ },
+ "graph": {
+  "n_nodes": 50,
+  "n_reaches": 49,
+  "n_edges_directed": 98,
+  "degree_min": 1,
+  "degree_max": 3,
+  "degree_mean": 1.96,
+  "hops_diameter": 19,
+  "edge_features": [
+   "downstream flag",
+   "log10 area ratio",
+   "reach length / 10 km"
+  ],
+  "aggregation": "sum"
+ },
+ "baselines": {
+  "drainage-area ratio": {
+   "mae": 0.09006208611527813,
+   "rmse": 0.1309328401163763,
+   "factor": 1.2304446608407953,
+   "factor_rmse": 1.3518634930378883
+  },
+  "area × rainfall ratio": {
+   "mae": 0.07190099629072388,
+   "rmse": 0.1044931038674633,
+   "factor": 1.1800515951563424,
+   "factor_rmse": 1.2720175516451484
+  },
+  "mean of reporting gauges": {
+   "mae": 0.4690945122514792,
+   "rmse": 0.5821865085346135,
+   "factor": 2.9450624759280752,
+   "factor_rmse": 3.8210833270958844
+  }
+ },
+ "floors": {
+  "floor 1: soil terms + noise": {
+   "mae": 0.07140084489753225,
+   "rmse": 0.09302119695248723,
+   "factor": 1.1786933814269571
+  },
+  "floor 2: noise only": {
+   "mae": 0.03188105563887413,
+   "rmse": 0.03978142970214852,
+   "factor": 1.0761704322306895
+  }
+ },
+ "area_ratio_use": {
+  "n": 7470,
+  "share_ratio_0p5_to_1p5": 0.6705488621151272,
+  "share_ratio_1_over_1p5_to_1p5": 0.5983935742971888,
+  "ratio_min": 0.03512851708641611,
+  "ratio_max": 18.39310759313657
+ },
+ "hidden_test_by_hops": {
+  "1": 6759,
+  "2": 628,
+  "3 or more": 83
+ },
+ "parallel_workers": 4,
+ "training_wall_time_s": 120.89565706253052,
+ "training_cpu_time_s_sum": 465.2015392780304,
+ "leaderboard": {
+  "message passing, 8 layers": {
+   "mae_mean": 0.049428920651056356,
+   "mae_std": 0.0009497896878983815,
+   "factor": 1.1205440158917699,
+   "rmse_mean": 0.06363474066234763,
+   "rmse_std": 0.0013238371167164993,
+   "factor_rmse": 1.1578031869448637,
+   "weights": 24097,
+   "train_time_s_mean": 71.67169324556987,
+   "per_seed": [
+    {
+     "seed": 0,
+     "mae": 0.04983781043044363,
+     "rmse": 0.06386034628738387,
+     "epochs": 200,
+     "best_epoch": 196,
+     "train_time_s": 69.1825110912323
+    },
+    {
+     "seed": 1,
+     "mae": 0.048343165763420695,
+     "rmse": 0.06221259782979641,
+     "epochs": 200,
+     "best_epoch": 199,
+     "train_time_s": 72.36085772514343
+    },
+    {
+     "seed": 2,
+     "mae": 0.05010578575930475,
+     "rmse": 0.06483127786986259,
+     "epochs": 200,
+     "best_epoch": 199,
+     "train_time_s": 73.47171092033386
+    }
+   ]
+  },
+  "message passing, 4 layers": {
+   "mae_mean": 0.0515481493488203,
+   "mae_std": 0.0017777919277072445,
+   "factor": 1.1260253021174111,
+   "rmse_mean": 0.0666945323631074,
+   "rmse_std": 0.0022111976538848744,
+   "factor_rmse": 1.1659892123055862,
+   "weights": 11169,
+   "train_time_s_mean": 36.39522616068522,
+   "per_seed": [
+    {
+     "seed": 0,
+     "mae": 0.05360073607769401,
+     "rmse": 0.06924774163276026,
+     "epochs": 200,
+     "best_epoch": 195,
+     "train_time_s": 38.38210368156433
+    },
+    {
+     "seed": 1,
+     "mae": 0.050495211499781686,
+     "rmse": 0.06540253670605958,
+     "epochs": 200,
+     "best_epoch": 196,
+     "train_time_s": 36.70828986167908
+    },
+    {
+     "seed": 2,
+     "mae": 0.05054850046898521,
+     "rmse": 0.06543331875050237,
+     "epochs": 200,
+     "best_epoch": 199,
+     "train_time_s": 34.095284938812256
+    }
+   ]
+  },
+  "message passing, 2 layers": {
+   "mae_mean": 0.056198858032901956,
+   "mae_std": 0.0008271371740282565,
+   "factor": 1.1381483104614982,
+   "rmse_mean": 0.07333822022129602,
+   "rmse_std": 0.001059497911867981,
+   "factor_rmse": 1.1839632446716009,
+   "weights": 4705,
+   "train_time_s_mean": 18.363099098205566,
+   "per_seed": [
+    {
+     "seed": 0,
+     "mae": 0.05611100955354886,
+     "rmse": 0.07332947269172621,
+     "epochs": 200,
+     "best_epoch": 189,
+     "train_time_s": 18.376862287521362
+    },
+    {
+     "seed": 1,
+     "mae": 0.055419151355136746,
+     "rmse": 0.07228312315788533,
+     "epochs": 200,
+     "best_epoch": 199,
+     "train_time_s": 18.264238834381104
+    },
+    {
+     "seed": 2,
+     "mae": 0.057066413190020274,
+     "rmse": 0.0744020648142765,
+     "epochs": 200,
+     "best_epoch": 189,
+     "train_time_s": 18.448196172714233
+    }
+   ]
+  },
+  "message passing, 2 layers, mean (seismic layer)": {
+   "mae_mean": 0.057492533400417135,
+   "mae_std": 0.0007719695003825154,
+   "factor": 1.1415436784822521,
+   "rmse_mean": 0.07504053515667887,
+   "rmse_std": 0.0011528853532582638,
+   "factor_rmse": 1.1886131622389897,
+   "weights": 4705,
+   "train_time_s_mean": 18.42475239435832,
+   "per_seed": [
+    {
+     "seed": 0,
+     "mae": 0.05758517396137598,
+     "rmse": 0.0752747679652918,
+     "epochs": 200,
+     "best_epoch": 198,
+     "train_time_s": 18.459365129470825
+    },
+    {
+     "seed": 1,
+     "mae": 0.05821400228655168,
+     "rmse": 0.07605831781452921,
+     "epochs": 200,
+     "best_epoch": 198,
+     "train_time_s": 18.258384943008423
+    },
+    {
+     "seed": 2,
+     "mae": 0.056678423953323766,
+     "rmse": 0.07378851969021559,
+     "epochs": 200,
+     "best_epoch": 198,
+     "train_time_s": 18.556507110595703
+    }
+   ]
+  },
+  "graph convolution": {
+   "mae_mean": 0.15841025637176545,
+   "mae_std": 0.001705565785734308,
+   "factor": 1.4401583817973187,
+   "rmse_mean": 0.21373397653480955,
+   "rmse_std": 0.002127278778849624,
+   "factor_rmse": 1.635814210119985,
+   "weights": 1249,
+   "train_time_s_mean": 7.777733564376831,
+   "per_seed": [
+    {
+     "seed": 0,
+     "mae": 0.15710743088244503,
+     "rmse": 0.21193097226273372,
+     "epochs": 200,
+     "best_epoch": 196,
+     "train_time_s": 7.046912908554077
+    },
+    {
+     "seed": 1,
+     "mae": 0.1603407074105163,
+     "rmse": 0.21608019203311044,
+     "epochs": 200,
+     "best_epoch": 196,
+     "train_time_s": 7.831957817077637
+    },
+    {
+     "seed": 2,
+     "mae": 0.15778263082233507,
+     "rmse": 0.2131907653085845,
+     "epochs": 200,
+     "best_epoch": 198,
+     "train_time_s": 8.45432996749878
+    }
+   ]
+  },
+  "fully connected": {
+   "mae_mean": 0.043111178131014664,
+   "mae_std": 0.0018208015744633243,
+   "factor": 1.1043612970155425,
+   "rmse_mean": 0.05447169086016748,
+   "rmse_std": 0.002604729652611249,
+   "factor_rmse": 1.13363094086717,
+   "weights": 48690,
+   "train_time_s_mean": 2.4346752961476645,
+   "per_seed": [
+    {
+     "seed": 0,
+     "mae": 0.04495942960521515,
+     "rmse": 0.05706510462668542,
+     "epochs": 145,
+     "best_epoch": 125,
+     "train_time_s": 1.9596538543701172
+    },
+    {
+     "seed": 1,
+     "mae": 0.04131912771996229,
+     "rmse": 0.05185579091297937,
+     "epochs": 200,
+     "best_epoch": 184,
+     "train_time_s": 3.1555960178375244
+    },
+    {
+     "seed": 2,
+     "mae": 0.04305497706786654,
+     "rmse": 0.054494177040837664,
+     "epochs": 176,
+     "best_epoch": 156,
+     "train_time_s": 2.1887760162353516
+    }
+   ]
+  }
+ },
+ "best_message_passing": "message passing, 8 layers",
+ "layers": {
+  "2": {
+   "mae_mean": 0.056198858032901956,
+   "mae_std": 0.0008271371740282565,
+   "train_time_s_mean": 18.363099098205566,
+   "weights": 4705
+  },
+  "4": {
+   "mae_mean": 0.0515481493488203,
+   "mae_std": 0.0017777919277072445,
+   "train_time_s_mean": 36.39522616068522,
+   "weights": 11169
+  },
+  "8": {
+   "mae_mean": 0.049428920651056356,
+   "mae_std": 0.0009497896878983815,
+   "train_time_s_mean": 71.67169324556987,
+   "weights": 24097
+  }
+ },
+ "error_by_hops": {
+  "counts": {
+   "1": 6759,
+   "2": 628,
+   "3 or more": 83
+  },
+  "mae": {
+   "drainage-area ratio": {
+    "1": {
+     "mean": 0.08545103026342099,
+     "std": null
+    },
+    "2": {
+     "mean": 0.12897010789599622,
+     "std": null
+    },
+    "3 or more": {
+     "mean": 0.17116918038529533,
+     "std": null
+    }
+   },
+   "area × rainfall ratio": {
+    "1": {
+     "mean": 0.06997387810467243,
+     "std": null
+    },
+    "2": {
+     "mean": 0.08695809197076346,
+     "std": null
+    },
+    "3 or more": {
+     "mean": 0.11490745089863799,
+     "std": null
+    }
+   },
+   "mean of reporting gauges": {
+    "1": {
+     "mean": 0.4590136984637601,
+     "std": null
+    },
+    "2": {
+     "mean": 0.5581306236385825,
+     "std": null
+    },
+    "3 or more": {
+     "mean": 0.6163420115296973,
+     "std": null
+    }
+   },
+   "message passing, 8 layers": {
+    "1": {
+     "mean": 0.04776529142760519,
+     "std": 0.0006536234320257228
+    },
+    "2": {
+     "mean": 0.061810951699306615,
+     "std": 0.003380839329037029
+    },
+    "3 or more": {
+     "mean": 0.0912187329764213,
+     "std": 0.009431993328259263
+    }
+   },
+   "message passing, 4 layers": {
+    "1": {
+     "mean": 0.049586123919585556,
+     "std": 0.0015299149622789725
+    },
+    "2": {
+     "mean": 0.06694776516792766,
+     "std": 0.0034975274107008117
+    },
+    "3 or more": {
+     "mean": 0.09480563298494293,
+     "std": 0.012340211812370293
+    }
+   },
+   "message passing, 2 layers": {
+    "1": {
+     "mean": 0.053173362002676104,
+     "std": 0.0005910066994522554
+    },
+    "2": {
+     "mean": 0.07812085728731392,
+     "std": 0.003054863827354598
+    },
+    "3 or more": {
+     "mean": 0.13670864281032283,
+     "std": 0.0057236216999035265
+    }
+   },
+   "message passing, 2 layers, mean (seismic layer)": {
+    "1": {
+     "mean": 0.05440488009058144,
+     "std": 0.0008951215886762681
+    },
+    "2": {
+     "mean": 0.08097998347598881,
+     "std": 0.001275534209373031
+    },
+    "3 or more": {
+     "mean": 0.13121940175849567,
+     "std": 0.0020366434766472073
+    }
+   },
+   "graph convolution": {
+    "1": {
+     "mean": 0.15298054155227683,
+     "std": 0.001712941060710497
+    },
+    "2": {
+     "mean": 0.21439551471215124,
+     "std": 0.005482552555473922
+    },
+    "3 or more": {
+     "mean": 0.1769729097110604,
+     "std": 0.007574455952859056
+    }
+   },
+   "fully connected": {
+    "1": {
+     "mean": 0.04276123686928262,
+     "std": 0.0016362056618574134
+    },
+    "2": {
+     "mean": 0.04614921830068039,
+     "std": 0.0035038391162065673
+    },
+    "3 or more": {
+     "mean": 0.04862158489603605,
+     "std": 0.0043960486652075545
+    }
+   },
+   "floor 1: soil terms + noise": {
+    "1": {
+     "mean": 0.07022041555796545,
+     "std": null
+    },
+    "2": {
+     "mean": 0.08190117703331012,
+     "std": null
+    },
+    "3 or more": {
+     "mean": 0.0880793186910686,
+     "std": null
+    }
+   }
+  }
+ },
+ "error_by_case": {
+  "counts": {
+   "gauge upstream": 3028,
+   "gauge downstream": 4209,
+   "gauge on another branch": 233,
+   "areas within a factor of 1.5": 4470,
+   "areas differ by more than a factor of 1.5": 3000
+  },
+  "mae": {
+   "drainage-area ratio": {
+    "gauge upstream": {
+     "mean": 0.08238246251175589,
+     "std": null
+    },
+    "gauge downstream": {
+     "mean": 0.09159920194996181,
+     "std": null
+    },
+    "gauge on another branch": {
+     "mean": 0.16209719222378355,
+     "std": null
+    },
+    "areas within a factor of 1.5": {
+     "mean": 0.061685281201831164,
+     "std": null
+    },
+    "areas differ by more than a factor of 1.5": {
+     "mean": 0.13234352543631414,
+     "std": null
+    }
+   },
+   "area × rainfall ratio": {
+    "gauge upstream": {
+     "mean": 0.06839346829526985,
+     "std": null
+    },
+    "gauge downstream": {
+     "mean": 0.07310870992759251,
+     "std": null
+    },
+    "gauge on another branch": {
+     "mean": 0.09566721119482138,
+     "std": null
+    },
+    "areas within a factor of 1.5": {
+     "mean": 0.054305416302571796,
+     "std": null
+    },
+    "areas differ by more than a factor of 1.5": {
+     "mean": 0.09811841047307049,
+     "std": null
+    }
+   },
+   "fully connected": {
+    "gauge upstream": {
+     "mean": 0.041914148684205295,
+     "std": 0.001084735663553011
+    },
+    "gauge downstream": {
+     "mean": 0.043507190667494734,
+     "std": 0.002265958822166661
+    },
+    "gauge on another branch": {
+     "mean": 0.0515137034481567,
+     "std": 0.004777521047551874
+    },
+    "areas within a factor of 1.5": {
+     "mean": 0.04086546783354756,
+     "std": 0.0009006849447009839
+    },
+    "areas differ by more than a factor of 1.5": {
+     "mean": 0.04645728647424063,
+     "std": 0.0031983327806921424
+    }
+   },
+   "graph convolution": {
+    "gauge upstream": {
+     "mean": 0.14097537805550964,
+     "std": 0.004788516389789296
+    },
+    "gauge downstream": {
+     "mean": 0.16485949536477418,
+     "std": 0.0030331138734035795
+    },
+    "gauge on another branch": {
+     "mean": 0.2684873577453664,
+     "std": 0.006096582763544185
+    },
+    "areas within a factor of 1.5": {
+     "mean": 0.13111978729321053,
+     "std": 0.0012947029086247826
+    },
+    "areas differ by more than a factor of 1.5": {
+     "mean": 0.19907305529881236,
+     "std": 0.005863902096917794
+    }
+   },
+   "message passing, 2 layers": {
+    "gauge upstream": {
+     "mean": 0.052720430473490454,
+     "std": 0.0005932239706411031
+    },
+    "gauge downstream": {
+     "mean": 0.05659500214216973,
+     "std": 0.0008216253633223051
+    },
+    "gauge on another branch": {
+     "mean": 0.09424739062513371,
+     "std": 0.005236757843545045
+    },
+    "areas within a factor of 1.5": {
+     "mean": 0.049379027924220685,
+     "std": 0.0010395603884293418
+    },
+    "areas differ by more than a factor of 1.5": {
+     "mean": 0.06636040489483708,
+     "std": 0.0006104938395688352
+    }
+   },
+   "message passing, 4 layers": {
+    "gauge upstream": {
+     "mean": 0.048402163568449674,
+     "std": 0.0011190972183901626
+    },
+    "gauge downstream": {
+     "mean": 0.05248712360642587,
+     "std": 0.0023084897034580283
+    },
+    "gauge on another branch": {
+     "mean": 0.07547047678530287,
+     "std": 0.002253472852816068
+    },
+    "areas within a factor of 1.5": {
+     "mean": 0.04620528996470053,
+     "std": 0.0011604552516864283
+    },
+    "areas differ by more than a factor of 1.5": {
+     "mean": 0.059509009831158734,
+     "std": 0.0026976425354044513
+    }
+   },
+   "message passing, 8 layers": {
+    "gauge upstream": {
+     "mean": 0.047000829143255075,
+     "std": 0.0005760517349492063
+    },
+    "gauge downstream": {
+     "mean": 0.04993587881830008,
+     "std": 0.0012673475335464506
+    },
+    "gauge on another branch": {
+     "mean": 0.07182580545660754,
+     "std": 0.004270753716002162
+    },
+    "areas within a factor of 1.5": {
+     "mean": 0.04467093454057205,
+     "std": 0.0006107600694540983
+    },
+    "areas differ by more than a factor of 1.5": {
+     "mean": 0.056518319955677986,
+     "std": 0.0014681962819799853
+    }
+   }
+  }
+ },
+ "epoch_limit": {
+  "max_epochs": 200,
+  "runs_at_limit": {
+   "message passing, 8 layers": 3,
+   "message passing, 4 layers": 3,
+   "message passing, 2 layers": 3,
+   "message passing, 2 layers, mean (seismic layer)": 3,
+   "graph convolution": 3,
+   "fully connected": 1
+  },
+  "best_epoch_range": {
+   "message passing, 8 layers": [
+    196,
+    199
+   ],
+   "message passing, 4 layers": [
+    195,
+    199
+   ],
+   "message passing, 2 layers": [
+    189,
+    199
+   ],
+   "message passing, 2 layers, mean (seismic layer)": [
+    198,
+    198
+   ],
+   "graph convolution": [
+    196,
+    198
+   ],
+   "fully connected": [
+    125,
+    184
+   ]
+  }
+ },
+ "deployment_basin_B": {
+  "n_gauges": 70,
+  "n_headwaters": 33,
+  "n_confluences": 32,
+  "drainage_area_outlet_km2": 2614.427762557776,
+  "reaches_longest_path_to_outlet": 10,
+  "days": 150,
+  "samples": 600,
+  "n_masked_values": 10521,
+  "drainage_area_max_basin_A_km2": 1839.726040599432,
+  "gauges_B_above_largest_A_area": 1,
+  "gauges_B_below_smallest_A_area": 4,
+  "hidden_at_gauges_outside_A_area_range_fraction": 0.06786427145708583,
+  "hidden_by_hops": {
+   "1": 9198,
+   "2": 1230,
+   "3 or more": 93
+  },
+  "soil_term_sd_sample": 0.1433410470064746,
+  "soil_term_sd_sample_basin_A": 0.13128510275497454,
+  "hidden_at_headwater_fraction": 0.46773120425815035,
+  "hidden_at_headwater_fraction_basin_A": 0.25943775100401606,
+  "results": {
+   "drainage-area ratio": {
+    "mae": 0.10905906694286416,
+    "rmse": 0.1482397760638609,
+    "by_hops": {
+     "1": 0.0987041492970304,
+     "2": 0.1814662059108988,
+     "3 or more": 0.17555101936970477
+    },
+    "factor": 1.2854614793801462
+   },
+   "area × rainfall ratio": {
+    "mae": 0.09112239707713553,
+    "rmse": 0.12534993402025713,
+    "by_hops": {
+     "1": 0.08330590094199086,
+     "2": 0.14579954456943275,
+     "3 or more": 0.1410497092871898
+    },
+    "factor": 1.2334524077520324
+   },
+   "mean of reporting gauges": {
+    "mae": 0.5466802979105614,
+    "rmse": 0.650745538049489,
+    "factor": 3.5211157175577097
+   },
+   "floor 1: soil terms + noise": {
+    "mae": 0.09919593573930295,
+    "factor": 1.2565967604041843
+   },
+   "floor 2: noise only": {
+    "mae": 0.03149267124302302,
+    "factor": 1.0752084560038615
+   },
+   "message passing, 8 layers": {
+    "mae": 0.1227842333276854,
+    "mae_std": 0.004041267132139391,
+    "per_seed": [
+     0.11840338536766258,
+     0.12358254797410159,
+     0.12636676664129207
+    ],
+    "rmse": 0.1612203901907259,
+    "on_basin_A": 0.049428920651056356,
+    "by_hops": {
+     "1": 0.11759036956787532,
+     "2": 0.15844767581473748,
+     "3 or more": 0.1647963258401494
+    },
+    "factor": 1.3267351439183481
+   },
+   "message passing, 4 layers": {
+    "mae": 0.13883818825330255,
+    "mae_std": 0.013781649408548138,
+    "per_seed": [
+     0.12387845450161081,
+     0.1510179099119057,
+     0.14161820034639114
+    ],
+    "rmse": 0.181749814999732,
+    "on_basin_A": 0.0515481493488203,
+    "by_hops": {
+     "1": 0.1310594316885261,
+     "2": 0.19264558568215165,
+     "3 or more": 0.19653608121383168
+    },
+    "factor": 1.3766964364491454
+   },
+   "message passing, 2 layers": {
+    "mae": 0.13165899779396684,
+    "mae_std": 0.00883023559464804,
+    "per_seed": [
+     0.14179680085924087,
+     0.12564575923765675,
+     0.12753443328500294
+    ],
+    "rmse": 0.17921508636140268,
+    "on_basin_A": 0.056198858032901956,
+    "by_hops": {
+     "1": 0.12255277649098173,
+     "2": 0.19333697669530303,
+     "3 or more": 0.21655264829088702
+    },
+    "factor": 1.3541257534290352
+   },
+   "message passing, 2 layers, mean (seismic layer)": {
+    "mae": 0.12187021008457717,
+    "mae_std": 0.004008120223746088,
+    "per_seed": [
+     0.11729738966115599,
+     0.12477469210389512,
+     0.12353854848868039
+    ],
+    "rmse": 0.1646897781730888,
+    "on_basin_A": 0.057492533400417135,
+    "by_hops": {
+     "1": 0.11195083802956467,
+     "2": 0.1896200855628877,
+     "3 or more": 0.2068813641026744
+    },
+    "factor": 1.3239458117828509
+   },
+   "graph convolution": {
+    "mae": 0.25453593933670887,
+    "mae_std": 0.0075146546302483136,
+    "per_seed": [
+     0.24850119894626216,
+     0.2521536368078825,
+     0.26295298225598185
+    ],
+    "rmse": 0.31074728032998694,
+    "on_basin_A": 0.15841025637176545,
+    "by_hops": {
+     "1": 0.2518672114091595,
+     "2": 0.27769725704999604,
+     "3 or more": 0.2121546349308562
+    },
+    "factor": 1.7969497776903136
+   },
+   "fully connected": "cannot run: built for 50 gauges, got 70"
+  }
+ },
+ "figures": {
+  "map": {
+   "day": 943,
+   "n_hidden": 15,
+   "storm_peak_mm_day": 105.27595759511927,
+   "storm_radius_km": 21.825732204012933,
+   "background_mm_day": 3.824286221267075,
+   "storm_field_max_mm_day": 109.10024381638634,
+   "rain_max_mm_day": 128.43686741620226,
+   "rain_min_mm_day": 10.49701950397441,
+   "outlet_Q_m3s": 464.5222254760002,
+   "Q_min_m3s": 1.4979288676372269,
+   "Q_max_m3s": 464.5222254760002,
+   "drainage_area_min_km2": 18.625450992409665,
+   "drainage_area_outlet_km2": 1839.726040599432
+  },
+  "seismic_graph": {
+   "n_nodes": 40,
+   "n_edges_directed": 284,
+   "degree_min": 6,
+   "degree_max": 10
+  }
+ },
+ "total_wall_time_s": 123.22374486923218
+}
