@@ -44,11 +44,11 @@ This chapter teaches deep learning by building it up one piece at a time, in PyT
    - Shaking at stations without a recording: a fully connected network, a graph convolution and message passing with distance and direction on the edges, ranked against inverse-distance weighting and floors from the known truth
    - Two tests a fully connected network fails: reorder the stations, add ten new stations; and why station terms need a recording history or Vs30
 
-7. **Autoencoders and self-supervision** (4.6)
-   - Dense, convolutional, and denoising autoencoders on seismic spectrograms
-   - Masked-autoencoder pretraining, ported to a second domain (gridded climate fields)
-   - Reusing a pretrained encoder when labels are scarce
-   - A miniPNW transfer probe: features cross the synthetic-to-real gap, decision boundaries do not
+7. **Encoder-decoders: from autoencoders to foundation models** (4.6; enrichment, required for ESS 569)
+   - One synthetic seismic station: an autoencoder through a bottleneck, then denoising with and without skip connections (the U-Net), ranked against a band-pass filter and two filters built from each record's clean signal
+   - A U-Net phase picker on Gaussian probability traces against STA/LTA, alone and sharing its encoder with the denoiser (one encoder, two decoders, as in EQTransformer), read seed by seed
+   - Pretraining an encoder without labels (masked records, or the denoiser), then fine-tuning or freezing it with 20 labeled records, repeated over 3 sets of labels and 3 seeds
+   - Optional: a mixture of experts whose learned router finds the noise regime of each record, and why skip connections and multi-task decoders are not experts
 
 8. **Training and evaluating a network: the lab, the clinic and the rubric** (4.7)
    - Pillar 1: training-data curation — label noise, structured label disagreement, class imbalance, sensor noise, heteroscedastic quality
@@ -74,7 +74,7 @@ This chapter teaches deep learning by building it up one piece at a time, in PyT
 11. **Final-project milestone** (4.20)
     - Architecture exploration, evaluation, and diagnostics requirements for the deep-learning milestone
 
-Transfer learning appears where it is used: notebook 4.6 closes with a linear probe on a frozen pretrained encoder, which is transfer learning in miniature. Large language models and AI agents are covered in Chapter 6.
+Transfer learning appears where it is used: notebook 4.6 fine-tunes and freezes an encoder pretrained without labels, which is transfer learning in miniature. Large language models and AI agents are covered in Chapter 6.
 
 ### Learning outcomes
 

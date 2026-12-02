@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="en-US"><head>
+<script src="lec23c_encoder_decoder_files/libs/clipboard/clipboard.min.js"></script>
+<script src="lec23c_encoder_decoder_files/libs/quarto-html/tabby.min.js"></script>
+<script src="lec23c_encoder_decoder_files/libs/quarto-html/popper.min.js"></script>
+<script src="lec23c_encoder_decoder_files/libs/quarto-html/tippy.umd.min.js"></script>
+<link href="lec23c_encoder_decoder_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="lec23c_encoder_decoder_files/libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="lec23c_encoder_decoder_files/libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.9.38">
+
+  <meta name="author" content="">
+  <title>Encoder-decoders: from autoencoders to foundation models</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="lec23c_encoder_decoder_files/libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="lec23c_encoder_decoder_files/libs/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="lec23c_encoder_decoder_files/libs/revealjs/dist/theme/quarto-78dea2cbd685bed2b396a070a9bae9ee.css">
+  <link href="lec23c_encoder_decoder_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="lec23c_encoder_decoder_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="lec23c_encoder_decoder_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="lec23c_encoder_decoder_files/libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" data-background-color="#faf7f2" class="quarto-title-block center">
+  <h1 class="title">Encoder-decoders:<br>from autoencoders to foundation models</h1>
+  <p class="subtitle">Session 26 · Wed Dec 2 · Book section 4.6 (enrichment: 569 required, 469 optional)</p>
+
+<div class="quarto-title-authors">
+</div>
+
+</section>
+<section id="section" class="slide level2" data-background-color="#faf7f2">
+<h2></h2>
+<p><span class="lecture-icon">⌛</span></p>
+<h3 id="todays-question">Today’s question</h3>
+<p>A seismic station records small local earthquakes on top of the ocean microseism, wind and traffic.</p>
+<p><strong>Can one network clean the record and time the P and S waves, and what do records without labels add when labels are few?</strong></p>
+<div class="dim">
+<p>Reading: <a href="https://geo-smart.github.io/mlgeo-book/mlgeo-4-6-autoencoder">4.6 Encoder-decoders</a> · training and evaluating any network: <a href="lec24a_train_and_evaluate.html">lecture 24a</a></p>
+</div>
+<aside class="notes">
+<p>1 minute. The deck of encoder-decoders, tied to notebook 4.6 (mlgeo_4.6_AutoEncoder.ipynb). It opens and closes on the canonical networks of Chapter 4. The training loop (one_epoch, train_model with the best-epoch checkpoint, section 2.4 of 4.7) and the leaderboard format are those of lecture 24a. Two daily tasks of observational seismology take a time series in and give back a time series of the same length: cleaning a record (denoising) and timing the arrivals of the P and S waves (picking). An encoder-decoder is built for that. We follow the steps from the deep autoencoder of 2006 to the foundation models of 2023 to 2025 on one system, one synthetic station, and end at leaderboards with STA/LTA, a band-pass filter and two filters built from each record’s clean signal (a Wiener filter and the best gain per frequency) as rows. 4.6 is enrichment on Wed Dec 2 (schedule_fall2026.md): required for ESS 569, optional for ESS 469; the deck is self-paced unless you choose to present it. Ask the room: who has picked arrivals by hand, and how long did 100 records take?</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="four-canonical-networks-no-new-row-today" class="slide level2">
+<h2>Four canonical networks: no new row today</h2>
+<img data-src="figs/lec_framework/canonical_all.png" class="r-stretch">
+<div class="takeaway">
+<p>An encoder-decoder is an arrangement of these layers, not a new layer.</p>
+</div>
+<aside class="notes">
+<p>1 minute; the figure that opens and closes every deck of Chapter 4 (figscripts/lec_framework.py). No new row today. The encoder of notebook 4.6 is four convolutional layers (row 2, lecture 22); the encoders of EQTransformer and of the foundation models add recurrent and attention layers (rows 3 and 4, lecture 23). What is new is the shape: the record is reduced to a short summary, the bottleneck, then expanded back to the input length. The data are still a waveform, so the assumptions are those of the convolutional row: local patterns, the same anywhere. The baselines to beat first are also those of that row: STA/LTA for picking, and for denoising a band-pass filter.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="this-lecture-in-the-literature" class="slide level2">
+<h2>This lecture in the literature</h2>
+<!-- Literature for lecture 23c (encoder-decoders): one figure per published result where an encoder-decoder
+     reached Earth data. Claims and numbers read on 2026-12-02: PhaseNet (Geophys. J. Int. 216(1):261 abstract and
+     Section 2: 779 514 recordings, 623 054 for training), EQTransformer (Nat. Commun. abstract, Europe PMC REST API),
+     SeisLM (arXiv:2410.15765 abstract), Prithvi-EO-2.0 (arXiv:2412.02732 abstract). Figure licenses:
+     figs/lec23c_encdec/papers/SOURCES.md. -->
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><img data-src="figs/lec23c_encdec/after_zhu2019_phasenet.png" height="262"></p>
+<p><span class="lit-msg">PhaseNet, 2019: a U-Net picker</span></p>
+</div><div class="column" style="width:50%;">
+<p><img data-src="figs/lec23c_encdec/papers/mousavi2020_fig1_crop_encoder_end_three_decoders_shortened.png" height="262"></p>
+<p><span class="lit-msg">EQTransformer, 2020: 3 decoders</span></p>
+</div></div>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><img data-src="figs/lec23c_encdec/papers/liu2024_fig1_seislm_masked_waveform_pretraining.png" height="222"></p>
+<p><span class="lit-msg">SeisLM, 2024: no labels</span></p>
+</div><div class="column" style="width:50%;">
+<p><img data-src="figs/lec23c_encdec/papers/szwarcman2024_fig3_prithvi_eo2_masked_pretraining.png" height="222"></p>
+<p><span class="lit-msg">Prithvi-EO-2.0, 2024: masking</span></p>
+</div></div>
+<div class="credit">
+<p>PhaseNet: redrawn after Zhu &amp; Beroza (2019), <a href="https://doi.org/10.1093/gji/ggy423">GJI 216:261</a>. Reproduced under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: Mousavi et al.&nbsp;(2020), <a href="https://doi.org/10.1038/s41467-020-17591-w">Nat. Commun. 11:3952</a>, Fig. 1, cropped and shortened; Liu et al.&nbsp;(2024), <a href="https://arxiv.org/abs/2410.15765">arXiv:2410.15765</a>, Fig. 1; Szwarcman et al.&nbsp;(2024), <a href="https://arxiv.org/abs/2412.02732v3">arXiv:2412.02732v3</a>, Fig. 3.</p>
+</div>
+<aside class="notes">
+<p>2 minutes. Four results where an encoder-decoder reached Earth data; PhaseNet, EQTransformer and Prithvi-EO-2.0 return on their own slides. PhaseNet (Zhu &amp; Beroza, 2019, Geophys. J. Int. 216(1), 261–273, doi:10.1093/gji/ggy423): a U-Net picker. The GJI abstract: “more than 700 000 waveform samples extracted from over 30 yr of earthquake recordings”; its Section 2 gives 779,514 analyst-picked recordings from Northern California, 623,054 for training, 77,866 for validation and 78,592 for test (read on 2026-12-02). The arXiv preprint (arXiv:1803.03211) said “more than seven million waveform samples”; quote the journal. EQTransformer (Mousavi et al., 2020, Nat. Commun. 11, 3952, doi:10.1038/s41467-020-17591-w): detection and picking in one network, one encoder and three decoders. Its abstract: on 5 weeks of continuous data of the 2000 Tottori earthquakes, Japan, the model detected and located “two times more earthquakes using only a portion (less than 1/3) of seismic stations”; the abstract does not name the reference it counts against, so check the paper before quoting a comparison. The abstract also says that doing the two tasks in tandem improves each; our notebook puts that claim to a three-seed test. SeisLM (Liu et al., 2024, arXiv:2410.15765, a preprint, CC BY 4.0): a convolutional encoder on three-component waveforms, random time steps masked, a transformer, pretrained without labels on open seismic data sets, then fine-tuned for event detection, phase picking, onset time regression and foreshock-aftershock classification (abstract). Prithvi-EO-2.0 (Szwarcman et al., 2024, arXiv:2412.02732, a preprint): masked pretraining on 4.2 million time series of satellite images (abstract). Two results without a figure here: the first Prithvi (Jakubik et al., 2023, arXiv:2310.18660, arXiv license), pretrained on over 1 TB of Harmonized Landsat-Sentinel-2 imagery; Aurora (Bodnar et al., 2025, Nature 641, 1180–1187, doi:10.1038/s41586-025-09005-y, CC BY-NC-ND, which our CC BY site cannot carry), trained on over a million hours of Earth-system data and fine-tuned for air quality, ocean waves, tropical cyclone tracks and high-resolution weather (arXiv:2405.13063 abstract). Abstracts read on 2026-12-02.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="the-data-one-station-two-kinds-of-noise" class="slide level2">
+<h2>The data: one station, two kinds of noise</h2>
+<img data-src="figs/lec23c_encdec/data.png" class="r-stretch">
+<div class="takeaway">
+<p>1,100 synthetic records of 32 s; half have an SNR below 6.5.</p>
+</div>
+<aside class="notes">
+<p>2 minutes; geoscience first. mlgeo_synth.synthetic_seismogram draws one vertical record of a local earthquake: a P wavelet at 5 Hz arriving at 5 s + distance / 6 km/s, an S wavelet twice as large at 3 Hz at 5 s + distance / 3.5 km/s, and noise whose power falls with frequency as 1/f^c.&nbsp;The exponent c is the noise color: 0 is white noise, 2 puts most of the noise power at low frequencies, like the ocean microseism. Each record draws its magnitude (1 to 3), distance (5 to 60 km), SNR (1.5 to 30, uniform in log) and noise color (0 to 2). The clean signal is known exactly: the same record is built again with snr = 1e12. Top, record 701: M1.0 at 9 km, SNR 17.1. Bottom, record 702: M2.3 at 57 km, SNR 2.2, noise color 1.9, where the P wave disappears in the slow swings of the noise. Split by record, 500 train, 200 validate, 400 test: no record appears in two sets (lecture 25, case 1: overlapping windows across a split took a detector from 0.97 to 0.76 on new records). SNR median 6.5 (numbers.json, setup.snr_quantiles, notebook cell 3). There is no map: one synthetic station, no location. Figure: figscripts/lec23c_data.py, which repeats the draws of notebook cells 3 and 4.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="from-autoencoders-to-foundation-models" class="slide level2">
+<h2>From autoencoders to foundation models</h2>
+<img data-src="figs/lec23c_encdec/timeline.png" class="r-stretch">
+<div class="takeaway">
+<p>Four threads: the shape, seismology, pretraining without labels, experts.</p>
+</div>
+<div class="credit">
+<p>Year of the journal or proceedings (masked autoencoder: CVPR 2022; Switch Transformer: JMLR 2022); arXiv year for preprints (Prithvi, 2023).</p>
+</div>
+<aside class="notes">
+<p>1 minute; the map of the deck. Each paper of the timeline returns on a slide with its figure or a redrawing. Blue: the shape (Hinton &amp; Salakhutdinov 2006, who made deep autoencoders trainable; Ronneberger et al.&nbsp;2015; Vaswani et al.&nbsp;2017, whose Transformer is itself an encoder and a decoder built from the attention of lecture 23). Green: seismology took the U-Net for picking (PhaseNet), for denoising (DeepDenoiser) and with one encoder for several tasks (EQTransformer). Orange: train the encoder without labels, then adapt it (masked autoencoder, Prithvi, Aurora). Pink: a router that chooses among sub-networks for each input; Shazeer et al.&nbsp;sent each input to k of n experts, k = 4 in most of their experiments (arXiv:1701.06538, section 5). Every paper carries the year of its journal or proceedings; the masked autoencoder is CVPR 2022 (its figure comes from the arXiv version of 2021, the one under CC BY), the Switch Transformer JMLR 2022 (arXiv 2021). The first Prithvi is a preprint and carries its arXiv year, 2023. Figure: figscripts/lec23c_figs.py; years from figs/lec23c_encdec/papers/SOURCES.md.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="deep-autoencoders-become-trainable" class="slide level2">
+<h2>2006: deep autoencoders become trainable</h2>
+<img data-src="figs/lec23c_encdec/after_hinton2006_autoencoder.png" class="r-stretch">
+<div class="credit">
+<p>Redrawn after Hinton &amp; Salakhutdinov (2006), <a href="https://doi.org/10.1126/science.1127647">Science 313:504</a>, Fig. 1, with its layer sizes. RBM: restricted Boltzmann machine.</p>
+</div>
+<div class="takeaway">
+<p>Our autoencoder: error 0.414 through 50 numbers, 0.261 through 400.</p>
+</div>
+<aside class="notes">
+<p>2 minutes. Networks that rebuild their input through a narrow layer are older than this paper: the encoder problem of Rumelhart, Hinton &amp; Williams (1986, in Parallel Distributed Processing, vol.&nbsp;1), and the nonlinear principal component analysis of Kramer (1991, AIChE J. 37, 233–243, doi:10.1002/aic.690370209). What Hinton &amp; Salakhutdinov (2006, Science 313, 504–507, doi:10.1126/science.1127647) added was a way to train deep ones: deep autoencoders trained poorly from random weights, and gradient descent “works well only if the initial weights are close to a good solution”. So they pretrained the stack layer by layer as restricted Boltzmann machines, unrolled it into an encoder and a decoder, and fine-tuned all 8 layers with backpropagation (panel 3: each W becomes W + ε). Their 30-number code reduced the dimension of images better than principal component analysis (lecture 13a). Today the random seeded start and Adam do the job for networks of our size, and the first stage is gone; the idea of pretraining comes back with the foundation models. Redrawn from their Fig. 1 (Science copyright, no open license). Notebook 4.6, cell 14: the autoencoder gets the clean signal and must give it back, loss the mean squared error. Error = rms(output − clean) / rms(clean) on the 400 test records, one seed: 0.414 through a bottleneck of 50 numbers (compression ratio 16, Your turn 1) and 0.261 through 400 numbers (ratio 2). Through 50 numbers the first swings of the P wave come out too small. Both were still improving at epoch 20 (best epoch 19).</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="inside-the-notebooks-encoder-decoder" class="slide level2">
+<h2>Inside the notebook’s encoder-decoder</h2>
+<img data-src="figs/lec23c_encdec/anatomy.png" class="r-stretch">
+<div class="credit">
+<p>Notebook 4.6, cell 11: shapes for b = 8 channels, 7,249 weights. Record: test record 707 (SNR 6.0), clean signal, for example.</p>
+</div>
+<div class="takeaway">
+<p>The length halves four times, 800 to 50; the bottleneck holds 8 × 50 = 400 numbers.</p>
+</div>
+<aside class="notes">
+<p>2 minutes; the shapes printed by notebook cell 11, tensor (records, channels, samples). Encoder: four nn.Conv1d blocks with 5-sample filters and a stride of 2, so each block keeps every second output: 1 → 8 → 16 → 16 → 32 channels, 800 → 400 → 200 → 100 → 50 samples. A 1 × 1 convolution reduces 32 channels to b = 8: the bottleneck. Decoder: transposed convolutions that double the length at each block, back to 800 samples, then one output channel. 7,249 weights. One bottleneck sample spans 32 s / 50 = 0.64 s, longer than a P-wave period at 5 Hz (0.2 s): the bottleneck knows where the energy is, but not the exact time of an onset. That is the problem of the next two slides. What the output means is set by the target only: the same record (autoencoder), the clean signal (denoiser), or arrival probabilities (picker). Training: the loop of 4.7 section 2.4, Adam, learning rate 3e-3, batches of 32 records, 20 epochs, seeds 0, 1, 2, starting weights drawn at random after torch.manual_seed. Figure: figscripts/lec23c_figs.py; record 707 is a clean signal drawn for example.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="the-u-net" class="slide level2">
+<h2>2015: the U-Net</h2>
+<img data-src="figs/lec23c_encdec/after_ronneberger2015_unet.png" class="r-stretch">
+<div class="credit">
+<p>Redrawn after Ronneberger et al.&nbsp;(2015), <a href="https://arxiv.org/abs/1505.04597">arXiv:1505.04597</a>, Fig. 1, with the last box of each level. Above a box: channels; below: map size in pixels; white: the copied encoder map.</p>
+</div>
+<div class="takeaway">
+<p>Each encoder map is copied to the decoder level of the same size, past the bottleneck.</p>
+</div>
+<aside class="notes">
+<p>1 minute. Ronneberger, Fischer &amp; Brox (2015, MICCAI, LNCS 9351, 234–241, doi:10.1007/978-3-319-24574-4_28, arXiv:1505.04597) segmented cells in microscope images, where each pixel needs a label (cell or background). Down the left side, 3 × 3 convolutions and 2 × 2 max pooling halve the map and double the channels: 64 channels at 568² pixels to 1024 at 28². Up the right side, 2 × 2 up-convolutions double the map. The grey arrows copy each encoder map, cropped, and join it to the decoder map of the same level: the skip connections. Drawn with the encoder going down and the decoder going up, it has the shape of a U. Redrawn with the last box of each level of their Fig. 1 (the arXiv license does not allow reuse).</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="our-u-net-what-a-skip-carries" class="slide level2">
+<h2>Our U-Net: what a skip carries</h2>
+<img data-src="figs/lec23c_encdec/skip.png" class="r-stretch">
+<div class="credit">
+<p>Notebook 4.6: cells 11 and 25 (shapes), cell 27 (errors, 3 seeds). Record: test record 707, clean signal.</p>
+</div>
+<div class="takeaway">
+<p>Skips carry the onset (0.04 s); denoising error 0.411 without them, 0.309 with them.</p>
+</div>
+<aside class="notes">
+<p>2 minutes; Your turn (2) of the notebook writes the join, torch.cat([h, skip], dim=1). After each decoder block, the encoder output of the same length is put beside the decoder’s channels (8 + 8, 16 + 16, …), and the next convolution reads both. At 800 samples the skip carries the record at its full sampling, 0.04 s apart: the timing of the P onset. The bottleneck, 50 samples 0.64 s apart, carries the context: where the earthquake energy is in the record (drawn, for example, as an rms over 16 samples of record 707). For denoising the network needs both: the context to decide which part is earthquake, the detail to rebuild the waveform. For picking, the time of the onset must reach the output without being averaged over 0.64 s (rubric C2.3: keep position when it matters). Cost: 1,797 more weights (7,249 to 9,046). Error = rms(output − clean) / rms(clean), test records, mean ± sample std over seeds 0, 1, 2: 0.411 ± 0.011 without skips, 0.309 ± 0.017 with them, a quarter lower (numbers.json, denoise_leaderboard, notebook cell 27).</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="leaderboard-denoising-three-seeds-4.6" class="slide level2">
+<h2>Leaderboard: denoising, three seeds (4.6)</h2>
+<img data-src="figs/lec23c_encdec/denoise_board.png" class="r-stretch">
+<div class="credit">
+<p>Notebook 4.6, cells 7 and 27. Bar: mean; dot: one seed (0, 1, 2). The two references are built from each record’s clean signal.</p>
+</div>
+<div class="takeaway">
+<p>The U-Net beats both references (0.309); without skips the network ties Wiener.</p>
+</div>
+<aside class="notes">
+<p>2 minutes. The leaderboard format of lecture 24a: ranked by the score, baselines as rows, weights and training time as the cost. Error = rms(output − clean signal) / rms(clean signal), mean over the 400 test records; 0 is perfect. Networks: mean ± sample standard deviation over seeds 0, 1, 2 (per seed: U-Net 0.328, 0.301, 0.297; no skips 0.423, 0.410, 0.402). SNR gain = 20 log10 (rms of the noise in the record / rms of the error left in the output), averaged over records. Read the baselines first. The recorded trace scores 1.98: on most records the noise is larger than the signal. The band-pass filter (zero-phase Butterworth, order 4) uses the band chosen among 20 on the training records, 2 to 4 Hz: 0.725. Two references, not baselines, because they use each record’s clean signal, which no method has: the Wiener filter built from the record’s own signal and noise power spectra, 0.428; and the best gain between 0 and 1 at each frequency, chosen for that record by least squares (Re(S X*) / |X|², clipped to 0 to 1), 0.391. Both weight each frequency the same way at every time. Only the U-Net beats both: it removes the noise before the P arrival and keeps the 3 to 5 Hz energy after it. Why the two columns rank “no skips” and Wiener differently (0.411 against 0.428 in error, 10.9 against 11.8 dB): the dB gain of a record is a constant of that record minus 20 log10 of its error, so the mean dB gain ranks methods by the geometric mean of the error (no skips 0.397, Wiener 0.358), while the error column is the arithmetic mean (0.411, 0.428). The arithmetic mean is dominated by the hard records: on the third of the test records with the lowest SNR (below 3.9), no skips 0.535 against Wiener 0.647; on the third with the highest SNR (above 10.8), 0.334 against 0.214. The network wins on hard records, the filter on easy ones. Every run’s best epoch was the last one (epoch 19 of 20), so longer training would lower both errors. Training time: wall-clock seconds per run, one CPU thread on a laptop. Source: numbers.json, denoise_leaderboard, denoise_per_seed, denoise_error_structure (notebook cells 7, 26 and 27).</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="deepdenoiser-on-real-records" class="slide level2">
+<h2>2019: DeepDenoiser, on real records</h2>
+<img data-src="figs/lec23c_encdec/after_zhu2019_deepdenoiser.png" class="r-stretch">
+<div class="credit">
+<p>Redrawn after Zhu, Mousavi &amp; Beroza (2019), <a href="https://doi.org/10.1109/TGRS.2019.2926772">IEEE TGRS 57:9476</a>, Fig. 2 (data flow). Icon: test record 707 of notebook 4.6.</p>
+</div>
+<div class="takeaway">
+<p>Two masks on the spectrogram, signal and noise, each inverted back to a waveform.</p>
+</div>
+<aside class="notes">
+<p>1 minute. Zhu, Mousavi &amp; Beroza (2019, IEEE Trans. Geosci. Remote Sens. 57(11), 9476–9488, doi:10.1109/TGRS.2019.2926772, arXiv:1811.02695). The record goes through a short-time Fourier transform (STFT); a U-Net-style network reads its real and imaginary parts and gives two masks, one weight between 0 and 1 for every time and frequency. Signal mask times STFT, inverse STFT: the earthquake; noise mask: the noise. The abstract reports denoising “even when the signal and noise share a common frequency band”, the case where our band-pass filter failed, and no single number. On real data the clean signal is never known: DeepDenoiser builds its training pairs by adding recorded noise to earthquake records of high SNR. Our notebook works in time, not on the spectrogram, and has the clean signal by construction. Redrawn from their Fig. 2 (IEEE copyright).</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="phasenet-a-u-net-that-picks" class="slide level2">
+<h2>2019: PhaseNet, a U-Net that picks</h2>
+<img data-src="figs/lec23c_encdec/after_zhu2019_phasenet.png" class="r-stretch">
+<div class="credit">
+<p>Redrawn after Zhu &amp; Beroza (2019), <a href="https://doi.org/10.1093/gji/ggy423">GJI 216:261</a>, Fig. 5, with the sizes of <a href="https://arxiv.org/abs/1803.03211">arXiv:1803.03211</a> (Fig. 5 and Method). Numbers above a box: channels.</p>
+</div>
+<div class="takeaway">
+<p>Three probability traces out, P, S and noise; the pick is the time of the peak.</p>
+</div>
+<aside class="notes">
+<p>1 minute. Zhu &amp; Beroza (2019, Geophys. J. Int. 216(1), 261–273, doi:10.1093/gji/ggy423, arXiv:1803.03211). A 1-D U-Net on 30 s of three-component data at 100 Hz (3,001 samples): convolutions of 7 samples with a stride of 4 take the length from 3,001 to 751, 188, 47 and 12, and deconvolutions bring it back, with skips at every level. The output is a softmax over three classes at every sample. The labels are Gaussian bumps centered on the analyst’s picks; the “noise” trace is what is left. Notebook 4.6 builds the same picker on one component: Gaussian labels of standard deviation 0.2 s, cross-entropy at every sample (the classification loss of 3.6), 9,138 weights. Training set of the GJI article: 623,054 of 779,514 analyst-picked recordings. Redrawn with the sizes of the arXiv version (Fig. 5 and Method); the GJI article is subscriber only and the arXiv license does not allow reuse.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="eqtransformer-one-encoder-three-decoders" class="slide level2">
+<h2>2020: EQTransformer, one encoder, three decoders</h2>
+<img data-src="figs/lec23c_encdec/papers/mousavi2020_fig1_crop_encoder_end_three_decoders_shortened.png" class="r-stretch">
+<div class="credit">
+<p>Mousavi et al.&nbsp;(2020), <a href="https://doi.org/10.1038/s41467-020-17591-w">Nat. Commun. 11:3952</a>, Fig. 1, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; cropped to the end of the encoder and the three decoders, with 5 of the 7 upsampling blocks of each decoder cut out (dots).</p>
+</div>
+<div class="takeaway">
+<p>The end of one shared encoder, then three decoders: detection, P, S.</p>
+</div>
+<aside class="notes">
+<p>1 minute. Mousavi, Ellsworth, Zhu, Chuang &amp; Beroza (2020, Nature Communications 11, 3952, doi:10.1038/s41467-020-17591-w), reproduced under CC BY 4.0, cropped and shortened (the changes are stated in the credit line; the full figure is figs/lec23c_encdec/papers/mousavi2020_fig1_eqtransformer_multitask_architecture.png, too tall to read on a slide). The slide shows the last LSTM and the two attention blocks of the encoder, then the first two and the last layers of the three decoders. The abstract counts two tasks, detection and picking; the network has three decoders, because P and S picking get one each. The full figure, from the top: three components of a record; seven convolution and max-pooling blocks (pink), five residual convolution blocks (orange), bidirectional LSTMs and an LSTM (yellow, lecture 23), two transformer attention blocks (blue). That is the shared encoder. Then the network splits: one decoder for detection (a probability that stays at 1 while the earthquake lasts), and two, each with its own LSTM and local attention, for the P and S probability traces. Each decoder is seven upsampling and convolution blocks, the mirror of the encoder. The abstract states that doing detection and picking in tandem “improves model performance in each individual task”. The next two slides train one encoder for two tasks and test that claim with three seeds.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="multi-task-one-encoder-two-decoders" class="slide level2">
+<h2>Multi-task: one encoder, two decoders</h2>
+<img data-src="figs/lec23c_encdec/multitask.png" class="r-stretch">
+<div class="credit">
+<p>Notebook 4.6, cells 33 to 36 (loss, weights, picks per seed). Record and targets: test record 707 (SNR 6.0), for example.</p>
+</div>
+<div class="takeaway">
+<p>One loss, the sum of both; 13,328 weights against 18,184 for two U-Nets.</p>
+</div>
+<aside class="notes">
+<p>2 minutes; Your turn (3) of the notebook writes the loss: loss_wave + lam * loss_pick. Decoder 1 gives the clean waveform (squared error, the task of the denoising leaderboard); decoder 2 gives the P, S and no-arrival traces (cross-entropy at every sample). λ = 1. While building the notebook we also tried λ = 0.5, 2, 5 and 10 and looked at their test scores (scratchpad runs mt_*.txt), which a study should not do; seed 2 failed at every λ (5.0 to 8.0% of P picks within 0.5 s), so nothing below depends on that choice. If you tune λ, choose it on the validation loss. Both decoders run on every record and receive the skips of the same encoder. One update moves the encoder weights along the gradient of the sum, so each task shapes the features the other one reads. Weights: 13,328 for the multi-task network, 9,046 + 9,138 = 18,184 for two separate U-Nets (notebook cells 25 and 36). The three numbers at the right are the result, on the next slide: 68.5% and 70.8% of P picks within 0.5 s for seeds 0 and 1, 5.8% for seed 2, which put 90.5% of its P picks on the S arrival. Figure: figscripts/lec23c_figs.py; the record and the targets are those of test record 707 (SNR 6.0), for example.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="leaderboard-p-picking-three-seeds-4.6" class="slide level2">
+<h2>Leaderboard: P picking, three seeds (4.6)</h2>
+<img data-src="figs/lec23c_encdec/pick_board.png" class="r-stretch">
+<div class="credit">
+<p>Notebook 4.6, cells 8 and 36. Bar: mean; dot: one seed (0, 1, 2).</p>
+</div>
+<div class="takeaway">
+<p>Multi-task, by seed: 68.5, 70.8 and 5.8%. Seed 2 put 90.5% of its P picks on the S arrival; seed 0 or 1 alone would have hidden it.</p>
+</div>
+<aside class="notes">
+<p>2 minutes. Score: % of the 400 test records whose P pick is within 0.5 s of the true arrival; the columns give the median |pick − arrival| in s, the weights and the training time in s (one CPU thread). Multi-task U-Net: one shared encoder, two decoders (waveform and picks). The P pick is the time of the largest P probability; a record without a trigger counts as a miss. Mean ± sample standard deviation over seeds 0, 1, 2 (picker alone: 70.25, 67.75, 70.0). STA/LTA (Allen, 1978): short-term average 0.2 s, long-term average 5 s, threshold 4, on the recorded trace, all chosen on the training records; on the 2 to 4 Hz band-passed trace its best training score was 34.2% against 44.2%, because the band cuts into the 5 Hz P wavelet. Its test median error is 1.53 s. Read the multi-task row by seed. Seeds 0 and 1 tie with the picker alone; sharing the encoder with the denoiser neither helped nor hurt the P picks. Seed 2 found the arrivals but swapped them: 90.5% of its P picks fall within 0.5 s of the S arrival, while 95.8% of its S picks are right. Prototype runs gave the same failure at λ = 0.5, 2, 5 and 10. Even the runs that trained put 21 to 25% of their P picks on the S arrival: on low-SNR records the P wave, half as large as the S wave, is not seen. Its waveform decoder scored 0.331 (mean of 3 seeds), close to the U-Net denoiser’s 0.309. So on this problem the EQTransformer claim did not reproduce: no gain on two seeds, a failure on the third (rubric D7, E3). Source: numbers.json, pick_leaderboard and pick_per_seed (notebook cell 36).</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="the-masked-autoencoder" class="slide level2">
+<h2>2022: the masked autoencoder</h2>
+<img data-src="figs/lec23c_encdec/papers/he2021_fig1_masked_autoencoder.png" class="r-stretch">
+<div class="credit">
+<p>He et al., <a href="https://arxiv.org/abs/2111.06377">arXiv:2111.06377</a> (2021; CVPR 2022), Fig. 1, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+</div>
+<div class="takeaway">
+<p>Hide 75% of the patches, rebuild them, keep the encoder: no labels needed.</p>
+</div>
+<aside class="notes">
+<p>1 minute. He, Chen, Xie, Li, Dollár &amp; Girshick, arXiv:2111.06377 (2021), published at CVPR 2022, 15979–15988 (doi:10.1109/CVPR52688.2022.01553; IEEE copyright, so the figure comes from the arXiv version under CC BY 4.0). The image is cut into patches; most are dropped (grey); a large encoder reads only the visible ones (blue); a small decoder gets the encoded patches plus placeholders for the hidden ones and rebuilds the image; the loss counts the hidden patches. The answer is in the data, so any amount of unlabeled data can train the encoder; this is called a pretext task. After pretraining, the decoder is thrown away and the encoder is fine-tuned on tasks with labels. Seismic version: SeisLM (Liu et al., 2024, arXiv:2410.15765, a preprint; its Fig. 1 is on the literature slide) masks time steps of three-component waveforms in the same spirit. License note (figs/lec23c_encdec/papers/SOURCES.md): the patches of this figure are cut from a photograph whose source the paper does not state; if it is an ImageNet image, the authors’ CC BY grant may not cover it. Low risk for a teaching slide; the Prithvi-EO-2.0 slide shows the same masking on satellite images if you prefer to skip this one.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="pretrain-without-labels-then-fine-tune-on-20" class="slide level2">
+<h2>Pretrain without labels, then fine-tune on 20</h2>
+<img data-src="figs/lec23c_encdec/pretrain_finetune.png" class="r-stretch">
+<div class="credit">
+<p>Notebook 4.6, cells 40 to 45: 3 sets of 20 labeled records × 3 seeds per row.</p>
+</div>
+<div class="takeaway">
+<p>20 labels, 9 runs each: 46.5% from scratch, 52.3% masked, 53.5% denoising.</p>
+</div>
+<aside class="notes">
+<p>3 minutes; Your turn (4) of the notebook freezes the encoder (requires_grad = False). Stage 1: a U-Net learns to fill in 1,300 records without arrival times (1,500 drawn, notebook cell 40); four 1-s stretches of each are set to 0, and the loss is the squared error on the hidden samples only. It explains 39% of the variance of what it cannot see (validation loss 0.617 against a variance of 1.011; 1 − 0.617/1.011). Stage 2: a picker trained on 20 labeled records (plus 20 for validation), batches of 5, 60 epochs, starting from scratch or from a pretrained encoder, either fine-tuned (all 9,138 weights updated) or frozen (only the decoder, 4,546 weights). A second pretext: the encoder of the U-Net denoiser of seed 0, trained without arrival times but with clean signals, which real data never give (DeepDenoiser makes such pairs from high-SNR records and recorded noise). Each row is 9 runs: three sets of 20 labeled records (training records 0-19, 20-39, 40-59, each with its own 20 validation records) × seeds 0, 1, 2. Results, % of P picks within 0.5 s, mean ± sample std over the 9 runs: from scratch 46.5 ± 10.2 (runs 32.2 to 58.2); masked, frozen 50.3 ± 6.0; masked, fine-tuned 52.3 ± 7.3; denoising, fine-tuned 53.5 ± 16.5, eight runs between 53.0 and 62.5 and one (records 40-59, seed 1) at 10.2; STA/LTA 37.5; 500 labels 69.3. The set of 20 records matters as much as the pretext: from scratch, the three sets gave 42.4, 51.2 and 45.9% (mean of 3 seeds); denoising pretraining 58.8, 57.5 and 44.2%. The first version of this deck used set 0-19 only and reported 42.4 against 58.8%, a 16-point gain; over three sets the gain is 7 points, smaller than the spread of the runs. Pretraining helps on average here; 20 labels are too few to rank the pretexts. The setup of this section (20 labels, 60 epochs, batches of 5) was chosen in trial runs scored on the test records; with 50 labels, a prototype from scratch already matched 500 labels (65.5 against 63.3%). Source: numbers.json, pretraining, few_label_leaderboard, few_label_per_seed (cells 40 to 45).</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="foundation-models-for-earth-observation" class="slide level2">
+<h2>Foundation models for Earth observation</h2>
+<img data-src="figs/lec23c_encdec/papers/szwarcman2024_fig3_prithvi_eo2_masked_pretraining.png" class="r-stretch">
+<div class="credit">
+<p>Szwarcman et al.&nbsp;(2024), <a href="https://arxiv.org/abs/2412.02732v3">arXiv:2412.02732v3</a>, Fig. 3, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+</div>
+<div class="takeaway">
+<p>Pretrained by masking 4.2 million image time series; fine-tuned with one head per task.</p>
+</div>
+<aside class="notes">
+<p>2 minutes. Prithvi-EO-2.0 (Szwarcman et al., 2024, arXiv:2412.02732, a preprint, CC BY 4.0). From the left: a time series of satellite images (NASA’s Harmonized Landsat and Sentinel-2 data, 30 m), cut into 3-D patches (space and time); latitude, longitude, year and day of year are encoded and added; most patches are masked and dropped; transformer encoder blocks read the visible patches; a lighter decoder rebuilds the image. The abstract: trained on 4.2 million global time series samples, 8% better than the first Prithvi across the GEO-Bench tasks. Our notebook’s three choices, at scale: what to pretrain on (millions of images, against our 1,300 records), which pretext (masking), how much of the encoder to update. The first Prithvi (Jakubik et al., 2023, arXiv:2310.18660) was fine-tuned with one head per task for flood mapping, wildfire scars, crop segmentation and cloud gaps. Aurora (Bodnar et al., 2025, Nature 641, 1180–1187) does the same for the atmosphere and the ocean: an encoder, a 3-D Swin Transformer U-Net and a decoder, pretrained on over a million hours of Earth-system data, then fine-tuned for air quality, ocean waves, tropical cyclone tracks and 0.1° weather. Its figures are CC BY-NC-ND, which our CC BY site cannot carry; open Fig. 1 of the article (https://doi.org/10.1038/s41586-025-09005-y) in class if wanted.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="switch-transformer-a-router-among-experts" class="slide level2">
+<h2>2022: Switch Transformer, a router among experts</h2>
+<img data-src="figs/lec23c_encdec/papers/fedus2022_fig2_crop_switching_layer.png" class="r-stretch">
+<div class="credit">
+<p>Fedus et al.&nbsp;(2022), <a href="https://jmlr.org/papers/v23/21-0998.html">JMLR 23(120)</a>, Fig. 2, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; cropped to the switching layer, for two tokens.</p>
+</div>
+<div class="takeaway">
+<p>A router picks 1 of 4 experts per token, scales its output by p; only it runs.</p>
+</div>
+<aside class="notes">
+<p>2 minutes. Fedus, Zoph &amp; Shazeer (2022, Journal of Machine Learning Research 23(120), 1–39, CC BY 4.0). The full figure shows one transformer block on the left; the slide keeps the right part, the block’s feed-forward layer replaced by four (FFN 1 to 4, the experts) and a router, a small layer that reads each token and gives a probability per expert. The token “More” goes to FFN 2 with p = 0.65, “Parameters” to FFN 1 with p = 0.8. Only the chosen expert runs, so the network can hold many more weights than any one input uses. The idea goes back to Jacobs, Jordan, Nowlan &amp; Hinton (1991, Neural Comput. 3, 79–87, adaptive mixtures of local experts); Shazeer et al.&nbsp;(2017, ICLR, arXiv:1701.06538) ran k of n experts per input, k = 4 in most of their experiments (k = 2 at each level of their hierarchical layers; section 5); their Fig. 1 is redrawn in figs/lec23c_encdec/after_shazeer2017_moe.png. The Switch Transformer adds a load-balancing loss so the router does not send everything to one expert; our notebook needed the same term.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="mixture-of-experts-u-net-multi-task-decoders" class="slide level2">
+<h2>Mixture of experts, U-Net, multi-task decoders</h2>
+<img data-src="figs/lec23c_encdec/moe_vs_unet.png" class="r-stretch">
+<div class="credit">
+<p>Notebook 4.6, cell 48, seed 0: experts 0.204 against one decoder 0.216 (8,302 and 8,327 weights). Seeds 1 and 2 (notebook Exercise): 0.236, 0.215 against 0.228, 0.199.</p>
+</div>
+<div class="takeaway">
+<p>Skips are not experts: every record takes every path. A mixture of experts learns, record by record, which decoder to trust.</p>
+</div>
+<aside class="notes">
+<p>3 minutes; the question asked when this lecture was planned: are the skip connections of a U-Net like experts? No.&nbsp;A skip connection is a fixed path: every record goes through every skip and every decoder block; the values depend on the input, the path does not. A mixture of experts weights its experts for each record. The decoders of a multi-task network are not a router either: in notebook 4.6 and in EQTransformer both decoders run on every record and their losses are summed (right panel). A task decoder acts as a router set by hand only when a task label picks which head runs at inference, as with one fine-tuned head per task on a foundation model. The multi-gate mixture of experts (Ma et al., 2018, KDD, doi:10.1145/3219819.3220007) joins the two: several task decoders, each with its own learned router over shared experts. Notebook 4.6, optional section 7 (cell 48): a station with two noise regimes, 400 records with low-frequency noise (color 2, like the microseism) and 400 with high-frequency noise (color −1.5, like traffic). One encoder, two narrow decoders (the experts), and a router (one linear layer on the time average of each encoder output, then a softmax), never told the regime. This is a soft mixture as in Jacobs et al.&nbsp;(1991): both experts run on every record and their outputs are weighted, w1 + w2 = 1. The Switch Transformer runs only the top expert, to save computation; ours saves nothing. Loss: the competitive loss of Jacobs et al.&nbsp;(1991), −log Σ_k w_k exp(−e_k / 2σ²) with σ² = 0.01, plus a load-balancing term with weight 1 (0.3 and 3 were also tried on test, moving the two-expert error by less than 0.01). Seed 0: the router sent all 200 test records to the expert of their regime (117 low-frequency records with w1 = 0.997, 83 high-frequency with w2 = 0.999). Error 0.204 for the experts against 0.216 for one decoder of about the same size. Seeds 1 and 2, the Exercise of the notebook (our runs, same code): 100% agreement again, but errors 0.236 and 0.215 against 0.228 and 0.199, so over three seeds no gain in accuracy (means 0.218 and 0.214). What the mixture gives here is a choice that can be read: the kind of noise the network found in each record. Without the balancing term, seeds 1 and 2 sent every record to one expert (58.5% agreement, the share of the larger regime). Source: numbers.json, mixture_of_experts and moe_other_seeds_outside_notebook.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="best-practices-encoder-decoders" class="slide level2">
+<h2>Best practices: encoder-decoders</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 17%">
+<col style="width: 65%">
+<col style="width: 18%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Step</th>
+<th>Practice</th>
+<th>Rubric</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Split</td>
+<td>by record; no record in two sets</td>
+<td>A4</td>
+</tr>
+<tr class="even">
+<td>Baseline</td>
+<td>band-pass, Wiener reference, STA/LTA</td>
+<td>A6, C2.4</td>
+</tr>
+<tr class="odd">
+<td>Design</td>
+<td>skips where timing matters</td>
+<td>C2.1, C2.3</td>
+</tr>
+<tr class="even">
+<td>Loss</td>
+<td>squared error for waveforms; cross-entropy per sample for picks</td>
+<td>D2</td>
+</tr>
+<tr class="odd">
+<td>Seeds</td>
+<td>3 seeds and 3 label sets; read every run</td>
+<td>D7, E3</td>
+</tr>
+<tr class="even">
+<td>Deploy</td>
+<td>real records: no clean signal, picks with errors</td>
+<td>E5</td>
+</tr>
+</tbody>
+</table>
+<aside class="notes">
+<p>Leave this up. Each row is a line of the rubric in book section 4.7 (mlgeo_4.7_dl_rubric.md), with today’s numbers; the rubric has no section for encoder-decoders, so the rows use the items of the convolutional network (C2) and the general items. A4: 500, 200 and 400 records, no record in two sets. A6 and C2.4: band-pass 0.725, references built from the clean signal 0.428 (Wiener) and 0.391 (best gain per frequency), STA/LTA 37.5% of P picks within 0.5 s, all on the same 400 test records. C2.1 and C2.3: a bottleneck sample spans 0.64 s, longer than a P period (0.2 s); skips carry the 0.04 s spacing to the output, and lowered the denoising error from 0.411 to 0.309. D2: squared error for the waveform, cross-entropy at every sample for the three probability traces. D7 and E3: the multi-task network ran 68.5, 70.8 and 5.8%; the mean alone (48.3%) hides a seed that called the S wave P; with 20 labels, which 20 records were labeled moved the means by up to 15 points; the mixture of experts tied one decoder over three seeds. E5: on real records the clean signal is never known and analyst picks have errors of their own, so the score of a denoiser or a picker is bounded by its labels (Homework_DL).</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="now-build-it-yourself-open-4.6" class="slide level2">
+<h2>Now build it yourself: open 4.6</h2>
+<ol type="1">
+<li><code>pixi run jupyter lab</code> → <code>mlgeo_4.6_AutoEncoder.ipynb</code>, Run all; Your turn (1): the compression ratio</li>
+<li>Your turn (2): join a skip connection</li>
+<li>Your turn (3): the multi-task loss; Your turn (4): freeze the encoder</li>
+<li>Optional, section 7: a mixture of experts; read the router’s choice</li>
+</ol>
+<div class="dim">
+<p>PyTorch names: <code>nn.Conv1d</code>, <code>nn.ConvTranspose1d</code>, <code>torch.cat([h, skip], dim=1)</code>, <code>requires_grad = False</code> · the notebook runs in about 3 minutes on a laptop CPU · training loop: <a href="lec24a_train_and_evaluate.html">lecture 24a</a></p>
+</div>
+<aside class="notes">
+<p>Self-paced: 4.6 is enrichment on Wed Dec 2 (required for ESS 569, optional for ESS 469), and session 26 is the forecasting block (lec26_forecasting). If you present it, this deck takes about 25 minutes. Start “Run all” first: the full notebook took 198 s on a laptop CPU with one thread (nbconvert, numbers.json _runtime); the longest cells are the picker and multi-task training (cell 36, about 62 s) and the 36 fine-tuning runs of section 6 (cell 45, about 45 s). Each Your-turn cell needs only the cells above it. Priorities if time is short: task 3 (the multi-task loss and the seed table that follows), then task 2. Expected answers: compression ratios 16 and 2 (task 1); torch.cat([h, skip], dim=1) (task 2); loss_wave + lam * loss_pick (task 3); for w in model.encoder.parameters(): w.requires_grad = False, after which 4,546 of 9,138 weights are trained (task 4). Section 7 runs in about 15 s and nothing after it depends on it; its Exercise reruns it with seeds 1 and 2 and without the balance term. Every Your-turn cell is followed by a hidden answer cell. Synthesis question to collect: in your project’s data, what would the pretext task be, and how many labeled samples do you have?</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="where-encoder-decoders-fit" class="slide level2">
+<h2>Where encoder-decoders fit</h2>
+<img data-src="figs/lec_framework/canonical_all.png" class="r-stretch">
+<div class="takeaway">
+<p>A record in, a record of the same length out. The U-Net beat both filter references (0.309); pretraining raised 20-label picks from 47 to 52-54%.</p>
+</div>
+<aside class="notes">
+<p>1 minute; the closing statement, the same figure as the opening. An encoder-decoder arranges the convolutional, recurrent or attention layers of the four rows around a bottleneck; the target decides whether it compresses, denoises or picks, and one encoder can serve several decoders. Skips carry timing past the bottleneck. Pretraining on records without labels made 20 labels go further on average (46.5% from scratch, 52.3% masked, 53.5% denoising, 9 runs each), but which 20 records were labeled moved the means as much as the pretext did. A learned router among experts gave a readable choice but no gain in accuracy over three seeds. Foundation models for Earth data (Prithvi, Aurora) are these steps at the scale of millions of samples, with attention in their encoders. Next: the training block (4.7), and physics-informed networks (4.8).</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+
+</section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+<p>ESS 469/569 · Machine Learning in the Geosciences · Autumn 2026</p>
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="lec23c_encoder_decoder_files/libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="lec23c_encoder_decoder_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="lec23c_encoder_decoder_files/libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="lec23c_encoder_decoder_files/libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="lec23c_encoder_decoder_files/libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="lec23c_encoder_decoder_files/libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="lec23c_encoder_decoder_files/libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="lec23c_encoder_decoder_files/libs/revealjs/plugin/search/search.js"></script>
+  <script src="lec23c_encoder_decoder_files/libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="lec23c_encoder_decoder_files/libs/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': false,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'none',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1600,
+
+        height: 900,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 4.0e-2,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>

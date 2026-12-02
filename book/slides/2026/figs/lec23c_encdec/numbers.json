@@ -1,0 +1,828 @@
+{
+ "setup": {
+  "fs_hz": 25.0,
+  "duration_s": 32.0,
+  "samples": 800,
+  "n_train": 500,
+  "n_validation": 200,
+  "n_test": 400,
+  "snr_range": [
+   1.5,
+   30
+  ],
+  "magnitude_range": [
+   1,
+   3
+  ],
+  "distance_km_range": [
+   5,
+   60
+  ],
+  "noise_color_range": [
+   0,
+   2
+  ],
+  "snr_quantiles": {
+   "0.0": 1.5011169341355466,
+   "0.5": 6.510332221453658,
+   "1.0": 29.898161775903453
+  },
+  "epochs": 20,
+  "lr": 0.003,
+  "batch_size": 32,
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "gaussian_label_sigma_s": 0.2
+ },
+ "baselines": {
+  "band_hz": [
+   2,
+   4
+  ],
+  "denoise": {
+   "recorded trace, unfiltered": {
+    "error": 1.9822746515274048,
+    "snr_gain_db": 0.0
+   },
+   "band-pass 2-4 Hz": {
+    "error": 0.7246923062737703,
+    "snr_gain_db": 6.840427400782582
+   },
+   "reference: Wiener filter that knows the clean spectrum": {
+    "error": 0.42841094732284546,
+    "snr_gain_db": 11.764235496520996
+   },
+   "reference: best gain per frequency, knows the clean signal": {
+    "error": 0.39123496413230896,
+    "snr_gain_db": 12.6036958694458
+   }
+  },
+  "stalta_setting_sta_lta_thr": [
+   0.2,
+   5.0,
+   4
+  ],
+  "stalta_trace": "recorded",
+  "stalta_train_best_pct_by_trace": {
+   "recorded": 44.2,
+   "band-passed 2-4 Hz": 34.2
+  },
+  "stalta_test_median_s": 1.53251032816677,
+  "stalta_test_pct_within_0.5s": 37.5
+ },
+ "shapes": {
+  "input": [
+   1,
+   1,
+   800
+  ],
+  "encoder block 1": [
+   1,
+   8,
+   400
+  ],
+  "encoder block 2": [
+   1,
+   16,
+   200
+  ],
+  "encoder block 3": [
+   1,
+   16,
+   100
+  ],
+  "encoder block 4": [
+   1,
+   32,
+   50
+  ],
+  "bottleneck (b=8)": [
+   1,
+   8,
+   50
+  ],
+  "decoder block 1": [
+   1,
+   16,
+   100
+  ],
+  "decoder block 2": [
+   1,
+   16,
+   200
+  ],
+  "decoder block 3": [
+   1,
+   8,
+   400
+  ],
+  "decoder block 4": [
+   1,
+   8,
+   800
+  ]
+ },
+ "weights": {
+  "encoder-decoder b=8 no skips": 7249,
+  "encoder-decoder b=1 no skips": 6570,
+  "U-Net b=8": 9046,
+  "picker U-Net": 9138,
+  "multi-task U-Net": 13328,
+  "picker trained weights, encoder frozen": 4546,
+  "mixture of experts": 8302,
+  "one decoder (width 0.85)": 8327
+ },
+ "autoencoder": {
+  "b=1": {
+   "bottleneck_numbers": 50,
+   "compression_ratio": 16.0,
+   "test_error": 0.41405612230300903,
+   "weights": 6570,
+   "train_time_s": 6.225304126739502,
+   "best_epoch": 19
+  },
+  "b=8": {
+   "bottleneck_numbers": 400,
+   "compression_ratio": 2.0,
+   "test_error": 0.26137804985046387,
+   "weights": 7249,
+   "train_time_s": 6.6244049072265625,
+   "best_epoch": 19
+  }
+ },
+ "denoise_leaderboard": {
+  "U-Net (encoder-decoder with skips)": {
+   "error": 0.30881014466285706,
+   "\u00b1 std (3 seeds)": 0.01676342636346817,
+   "SNR gain (dB)": 14.94699478149414,
+   "weights": 9046.0,
+   "train time (s)": 7.325867335001628
+  },
+  "reference: best gain per frequency, knows the clean signal": {
+   "error": 0.39123496413230896,
+   "\u00b1 std (3 seeds)": null,
+   "SNR gain (dB)": 12.6036958694458,
+   "weights": 0.0,
+   "train time (s)": 0.0
+  },
+  "encoder-decoder, no skips": {
+   "error": 0.4114435613155365,
+   "\u00b1 std (3 seeds)": 0.010830827988684177,
+   "SNR gain (dB)": 10.869179725646973,
+   "weights": 7249.0,
+   "train time (s)": 6.5371584097544355
+  },
+  "reference: Wiener filter that knows the clean spectrum": {
+   "error": 0.42841094732284546,
+   "\u00b1 std (3 seeds)": null,
+   "SNR gain (dB)": 11.764235496520996,
+   "weights": 0.0,
+   "train time (s)": 0.0
+  },
+  "band-pass 2-4 Hz": {
+   "error": 0.7246923062737703,
+   "\u00b1 std (3 seeds)": null,
+   "SNR gain (dB)": 6.840427400782582,
+   "weights": 0.0,
+   "train time (s)": 0.0
+  },
+  "recorded trace, unfiltered": {
+   "error": 1.9822746515274048,
+   "\u00b1 std (3 seeds)": null,
+   "SNR gain (dB)": 0.0,
+   "weights": 0.0,
+   "train time (s)": 0.0
+  }
+ },
+ "denoise_per_seed": {
+  "encoder-decoder, no skips": [
+   {
+    "seed": 0,
+    "error": 0.4230439066886902,
+    "snr_gain_db": 10.622827529907227,
+    "train_time_s": 6.450322151184082,
+    "best_epoch": 19
+   },
+   {
+    "seed": 1,
+    "error": 0.4096906781196594,
+    "snr_gain_db": 10.873137474060059,
+    "train_time_s": 6.434474945068359,
+    "best_epoch": 19
+   },
+   {
+    "seed": 2,
+    "error": 0.4015960693359375,
+    "snr_gain_db": 11.111577033996582,
+    "train_time_s": 6.726678133010864,
+    "best_epoch": 19
+   }
+  ],
+  "U-Net (encoder-decoder with skips)": [
+   {
+    "seed": 0,
+    "error": 0.32799649238586426,
+    "snr_gain_db": 14.313429832458496,
+    "train_time_s": 7.348079204559326,
+    "best_epoch": 19
+   },
+   {
+    "seed": 1,
+    "error": 0.3014363944530487,
+    "snr_gain_db": 15.192431449890137,
+    "train_time_s": 7.339439868927002,
+    "best_epoch": 19
+   },
+   {
+    "seed": 2,
+    "error": 0.2969975769519806,
+    "snr_gain_db": 15.335122108459473,
+    "train_time_s": 7.290082931518555,
+    "best_epoch": 19
+   }
+  ]
+ },
+ "pick_leaderboard": {
+  "picker alone (U-Net, 1 decoder)": {
+   "% P picks within 0.5 s": 69.33333333333333,
+   "\u00b1 std (3 seeds)": 1.3768926368215255,
+   "median P error (s)": 0.09177948983096051,
+   "% S picks within 0.5 s": 97.16666666666667,
+   "weights": 9138.0,
+   "train time (s)": 7.953540960947673
+  },
+  "multi-task (U-Net, shared encoder, 2 decoders)": {
+   "% P picks within 0.5 s": 48.333333333333336,
+   "\u00b1 std (3 seeds)": 36.89540395948164,
+   "median P error (s)": 1.2867416815703114,
+   "% S picks within 0.5 s": 97.0,
+   "weights": 13328.0,
+   "train time (s)": 12.831926425298056
+  },
+  "STA/LTA (STA 0.2 s, LTA 5.0 s, threshold 4)": {
+   "% P picks within 0.5 s": 37.5,
+   "\u00b1 std (3 seeds)": null,
+   "median P error (s)": 1.53251032816677,
+   "% S picks within 0.5 s": null,
+   "weights": 0.0,
+   "train time (s)": 0.0
+  }
+ },
+ "pick_per_seed": {
+  "picker alone (U-Net, 1 decoder)": [
+   {
+    "seed": 0,
+    "pct_P_within_0.5s": 70.25,
+    "median_P_error_s": 0.10814414501890646,
+    "pct_P_picks_within_0.5s_of_S": 22.75,
+    "pct_S_within_0.5s": 97.0,
+    "waveform_error": NaN,
+    "train_time_s": 7.971229314804077,
+    "best_epoch": 19
+   },
+   {
+    "seed": 1,
+    "pct_P_within_0.5s": 67.75,
+    "median_P_error_s": 0.07331455608672766,
+    "pct_P_picks_within_0.5s_of_S": 22.5,
+    "pct_S_within_0.5s": 98.25,
+    "waveform_error": NaN,
+    "train_time_s": 8.002529621124268,
+    "best_epoch": 19
+   },
+   {
+    "seed": 2,
+    "pct_P_within_0.5s": 70.0,
+    "median_P_error_s": 0.09387976838724743,
+    "pct_P_picks_within_0.5s_of_S": 24.5,
+    "pct_S_within_0.5s": 96.25,
+    "waveform_error": NaN,
+    "train_time_s": 7.886863946914673,
+    "best_epoch": 19
+   }
+  ],
+  "multi-task (U-Net, shared encoder, 2 decoders)": [
+   {
+    "seed": 0,
+    "pct_P_within_0.5s": 68.5,
+    "median_P_error_s": 0.19762059156055223,
+    "pct_P_picks_within_0.5s_of_S": 22.25,
+    "pct_S_within_0.5s": 97.75,
+    "waveform_error": 0.35450416803359985,
+    "train_time_s": 12.83649730682373,
+    "best_epoch": 19
+   },
+   {
+    "seed": 1,
+    "pct_P_within_0.5s": 70.75,
+    "median_P_error_s": 0.09899953283160023,
+    "pct_P_picks_within_0.5s_of_S": 21.25,
+    "pct_S_within_0.5s": 97.5,
+    "waveform_error": 0.3187347650527954,
+    "train_time_s": 12.785685062408447,
+    "best_epoch": 19
+   },
+   {
+    "seed": 2,
+    "pct_P_within_0.5s": 5.75,
+    "median_P_error_s": 3.563604920318782,
+    "pct_P_picks_within_0.5s_of_S": 90.5,
+    "pct_S_within_0.5s": 95.75,
+    "waveform_error": 0.31874144077301025,
+    "train_time_s": 12.873596906661987,
+    "best_epoch": 18
+   }
+  ]
+ },
+ "pretraining": {
+  "masked_records": 1300,
+  "masked_val_loss_best": 0.6171737313270569,
+  "hidden_sample_variance": 1.010596752166748,
+  "masked_train_time_s": 7.864150047302246,
+  "labeled_train": 20,
+  "labeled_validation": 20,
+  "epochs": 60,
+  "batch_size": 5,
+  "draws_first_record": [
+   0,
+   20,
+   40
+  ]
+ },
+ "few_label_leaderboard": {
+  "reference: picker alone, 500 labeled records (section 5)": {
+   "% P picks within 0.5 s": 69.33333333333333,
+   "\u00b1 std": 1.3768926368215255,
+   "runs": 3.0,
+   "median P error (s)": 0.09177948983096051,
+   "weights trained": 9138.0
+  },
+  "denoising pretraining, fine-tuned, 20 labeled records": {
+   "% P picks within 0.5 s": 53.5,
+   "\u00b1 std": 16.48294573187693,
+   "runs": 9.0,
+   "median P error (s)": 0.5715554212817333,
+   "weights trained": 9138.0
+  },
+  "masked pretraining, fine-tuned, 20 labeled records": {
+   "% P picks within 0.5 s": 52.27777777777778,
+   "\u00b1 std": 7.3084331046021385,
+   "runs": 9.0,
+   "median P error (s)": 0.5013742567027726,
+   "weights trained": 9138.0
+  },
+  "masked pretraining, encoder frozen, 20 labeled records": {
+   "% P picks within 0.5 s": 50.27777777777778,
+   "\u00b1 std": 5.975790277816351,
+   "runs": 9.0,
+   "median P error (s)": 0.74190008695137,
+   "weights trained": 4546.0
+  },
+  "from scratch, 20 labeled records": {
+   "% P picks within 0.5 s": 46.5,
+   "\u00b1 std": 10.16581280567373,
+   "runs": 9.0,
+   "median P error (s)": 1.1233681915872273,
+   "weights trained": 9138.0
+  },
+  "STA/LTA (no training)": {
+   "% P picks within 0.5 s": 37.5,
+   "\u00b1 std": null,
+   "runs": 1.0,
+   "median P error (s)": 1.53251032816677,
+   "weights trained": 0.0
+  }
+ },
+ "few_label_per_seed": {
+  "from scratch": [
+   {
+    "draw_first_record": 0,
+    "seed": 0,
+    "pct_P_within_0.5s": 58.25,
+    "median_P_error_s": 0.19227293582889038,
+    "train_time_s": 1.2950918674468994,
+    "best_epoch": 37
+   },
+   {
+    "draw_first_record": 0,
+    "seed": 1,
+    "pct_P_within_0.5s": 32.25,
+    "median_P_error_s": 2.5337783461041443,
+    "train_time_s": 1.253662109375,
+    "best_epoch": 32
+   },
+   {
+    "draw_first_record": 0,
+    "seed": 2,
+    "pct_P_within_0.5s": 36.75,
+    "median_P_error_s": 2.6734259918882453,
+    "train_time_s": 1.2840981483459473,
+    "best_epoch": 38
+   },
+   {
+    "draw_first_record": 20,
+    "seed": 0,
+    "pct_P_within_0.5s": 57.99999999999999,
+    "median_P_error_s": 0.11904929523650498,
+    "train_time_s": 1.2884490489959717,
+    "best_epoch": 56
+   },
+   {
+    "draw_first_record": 20,
+    "seed": 1,
+    "pct_P_within_0.5s": 54.50000000000001,
+    "median_P_error_s": 0.20396616507666998,
+    "train_time_s": 1.270721197128296,
+    "best_epoch": 58
+   },
+   {
+    "draw_first_record": 20,
+    "seed": 2,
+    "pct_P_within_0.5s": 41.0,
+    "median_P_error_s": 1.7765673286724404,
+    "train_time_s": 1.2852671146392822,
+    "best_epoch": 56
+   },
+   {
+    "draw_first_record": 40,
+    "seed": 0,
+    "pct_P_within_0.5s": 51.5,
+    "median_P_error_s": 0.23874021609481488,
+    "train_time_s": 1.2822859287261963,
+    "best_epoch": 32
+   },
+   {
+    "draw_first_record": 40,
+    "seed": 1,
+    "pct_P_within_0.5s": 35.5,
+    "median_P_error_s": 2.109242103604492,
+    "train_time_s": 1.2809338569641113,
+    "best_epoch": 31
+   },
+   {
+    "draw_first_record": 40,
+    "seed": 2,
+    "pct_P_within_0.5s": 50.74999999999999,
+    "median_P_error_s": 0.2632713417788439,
+    "train_time_s": 1.3016409873962402,
+    "best_epoch": 54
+   }
+  ],
+  "masked pretraining, fine-tuned": [
+   {
+    "draw_first_record": 0,
+    "seed": 0,
+    "pct_P_within_0.5s": 54.50000000000001,
+    "median_P_error_s": 0.2413404072893366,
+    "train_time_s": 1.352104902267456,
+    "best_epoch": 36
+   },
+   {
+    "draw_first_record": 0,
+    "seed": 1,
+    "pct_P_within_0.5s": 53.5,
+    "median_P_error_s": 0.1486110721350955,
+    "train_time_s": 1.2890710830688477,
+    "best_epoch": 35
+   },
+   {
+    "draw_first_record": 0,
+    "seed": 2,
+    "pct_P_within_0.5s": 48.0,
+    "median_P_error_s": 0.8893570352724809,
+    "train_time_s": 1.244412899017334,
+    "best_epoch": 28
+   },
+   {
+    "draw_first_record": 20,
+    "seed": 0,
+    "pct_P_within_0.5s": 35.75,
+    "median_P_error_s": 2.0192305732112574,
+    "train_time_s": 1.4067251682281494,
+    "best_epoch": 39
+   },
+   {
+    "draw_first_record": 20,
+    "seed": 1,
+    "pct_P_within_0.5s": 58.25,
+    "median_P_error_s": 0.17589847093155253,
+    "train_time_s": 1.3299930095672607,
+    "best_epoch": 51
+   },
+   {
+    "draw_first_record": 20,
+    "seed": 2,
+    "pct_P_within_0.5s": 54.25,
+    "median_P_error_s": 0.28127164695966034,
+    "train_time_s": 1.293076992034912,
+    "best_epoch": 47
+   },
+   {
+    "draw_first_record": 40,
+    "seed": 0,
+    "pct_P_within_0.5s": 61.75000000000001,
+    "median_P_error_s": 0.1838216189065376,
+    "train_time_s": 1.3037199974060059,
+    "best_epoch": 36
+   },
+   {
+    "draw_first_record": 40,
+    "seed": 1,
+    "pct_P_within_0.5s": 52.0,
+    "median_P_error_s": 0.3393386572244661,
+    "train_time_s": 1.291274070739746,
+    "best_epoch": 33
+   },
+   {
+    "draw_first_record": 40,
+    "seed": 2,
+    "pct_P_within_0.5s": 52.5,
+    "median_P_error_s": 0.23349882839456626,
+    "train_time_s": 1.2855689525604248,
+    "best_epoch": 31
+   }
+  ],
+  "masked pretraining, encoder frozen": [
+   {
+    "draw_first_record": 0,
+    "seed": 0,
+    "pct_P_within_0.5s": 54.25,
+    "median_P_error_s": 0.29953893430102063,
+    "train_time_s": 1.1261529922485352,
+    "best_epoch": 55
+   },
+   {
+    "draw_first_record": 0,
+    "seed": 1,
+    "pct_P_within_0.5s": 41.0,
+    "median_P_error_s": 1.799936605877663,
+    "train_time_s": 1.0535600185394287,
+    "best_epoch": 59
+   },
+   {
+    "draw_first_record": 0,
+    "seed": 2,
+    "pct_P_within_0.5s": 53.75,
+    "median_P_error_s": 0.30684713005306197,
+    "train_time_s": 1.1212279796600342,
+    "best_epoch": 58
+   },
+   {
+    "draw_first_record": 20,
+    "seed": 0,
+    "pct_P_within_0.5s": 51.0,
+    "median_P_error_s": 0.36575937417215965,
+    "train_time_s": 1.1263530254364014,
+    "best_epoch": 57
+   },
+   {
+    "draw_first_record": 20,
+    "seed": 1,
+    "pct_P_within_0.5s": 50.5,
+    "median_P_error_s": 0.39704852502270604,
+    "train_time_s": 1.2210500240325928,
+    "best_epoch": 59
+   },
+   {
+    "draw_first_record": 20,
+    "seed": 2,
+    "pct_P_within_0.5s": 45.0,
+    "median_P_error_s": 1.6600377098901675,
+    "train_time_s": 1.1598398685455322,
+    "best_epoch": 59
+   },
+   {
+    "draw_first_record": 40,
+    "seed": 0,
+    "pct_P_within_0.5s": 56.99999999999999,
+    "median_P_error_s": 0.2346772114475586,
+    "train_time_s": 1.1487371921539307,
+    "best_epoch": 59
+   },
+   {
+    "draw_first_record": 40,
+    "seed": 1,
+    "pct_P_within_0.5s": 56.99999999999999,
+    "median_P_error_s": 0.31274115432402105,
+    "train_time_s": 1.1771538257598877,
+    "best_epoch": 58
+   },
+   {
+    "draw_first_record": 40,
+    "seed": 2,
+    "pct_P_within_0.5s": 43.0,
+    "median_P_error_s": 1.3005141374739715,
+    "train_time_s": 1.16737699508667,
+    "best_epoch": 55
+   }
+  ],
+  "denoising pretraining, fine-tuned": [
+   {
+    "draw_first_record": 0,
+    "seed": 0,
+    "pct_P_within_0.5s": 62.5,
+    "median_P_error_s": 0.12508831403001253,
+    "train_time_s": 1.3050129413604736,
+    "best_epoch": 36
+   },
+   {
+    "draw_first_record": 0,
+    "seed": 1,
+    "pct_P_within_0.5s": 56.00000000000001,
+    "median_P_error_s": 0.1186519109830968,
+    "train_time_s": 1.3107428550720215,
+    "best_epoch": 30
+   },
+   {
+    "draw_first_record": 0,
+    "seed": 2,
+    "pct_P_within_0.5s": 57.99999999999999,
+    "median_P_error_s": 0.23578763718864515,
+    "train_time_s": 1.290348768234253,
+    "best_epoch": 18
+   },
+   {
+    "draw_first_record": 20,
+    "seed": 0,
+    "pct_P_within_0.5s": 59.25,
+    "median_P_error_s": 0.11789488974561202,
+    "train_time_s": 1.2856359481811523,
+    "best_epoch": 59
+   },
+   {
+    "draw_first_record": 20,
+    "seed": 1,
+    "pct_P_within_0.5s": 53.0,
+    "median_P_error_s": 0.3034915474937554,
+    "train_time_s": 1.3229162693023682,
+    "best_epoch": 57
+   },
+   {
+    "draw_first_record": 20,
+    "seed": 2,
+    "pct_P_within_0.5s": 60.25,
+    "median_P_error_s": 0.2551369182556109,
+    "train_time_s": 1.3481810092926025,
+    "best_epoch": 38
+   },
+   {
+    "draw_first_record": 40,
+    "seed": 0,
+    "pct_P_within_0.5s": 60.75000000000001,
+    "median_P_error_s": 0.1452480291218885,
+    "train_time_s": 1.3074979782104492,
+    "best_epoch": 24
+   },
+   {
+    "draw_first_record": 40,
+    "seed": 1,
+    "pct_P_within_0.5s": 10.25,
+    "median_P_error_s": 3.61488935497108,
+    "train_time_s": 1.3005521297454834,
+    "best_epoch": 30
+   },
+   {
+    "draw_first_record": 40,
+    "seed": 2,
+    "pct_P_within_0.5s": 61.5,
+    "median_P_error_s": 0.22781018974589884,
+    "train_time_s": 1.426743984222412,
+    "best_epoch": 23
+   }
+  ]
+ },
+ "mixture_of_experts": {
+  "seed": 0,
+  "one_decoder_test_error": 0.2157251387834549,
+  "experts_test_error": 0.2039802521467209,
+  "router_agreement_pct": 100.0,
+  "one_decoder_time_s": 6.2787840366363525,
+  "experts_time_s": 7.802134037017822,
+  "crosstab": {
+   "0": {
+    "0": 117,
+    "1": 0
+   },
+   "1": {
+    "0": 0,
+    "1": 83
+   }
+  },
+  "router_mean_weight_by_regime": {
+   "0": [
+    0.9974883794784546,
+    0.0025120158679783344
+   ],
+   "1": [
+    0.0006409169873222709,
+    0.9993590116500854
+   ]
+  }
+ },
+ "denoise_error_structure": {
+  "no skips (seed mean of errors)": {
+   "arithmetic_mean": 0.4114435613155365,
+   "geometric_mean": 0.3966778814792633,
+   "low SNR third": 0.534835696220398,
+   "middle third": 0.3656890392303467,
+   "high SNR third": 0.3343852460384369
+  },
+  "wiener": {
+   "arithmetic_mean": 0.42841094732284546,
+   "geometric_mean": 0.3577425479888916,
+   "low SNR third": 0.6471542716026306,
+   "middle third": 0.4261232614517212,
+   "high SNR third": 0.21357060968875885
+  },
+  "best gain": {
+   "arithmetic_mean": 0.39123496413230896,
+   "geometric_mean": 0.32478615641593933,
+   "low SNR third": 0.5932551622390747,
+   "middle third": 0.3892463743686676,
+   "high SNR third": 0.19269609451293945
+  },
+  "U-Net": {
+   "arithmetic_mean": 0.30881014466285706,
+   "geometric_mean": 0.24832849204540253,
+   "low SNR third": 0.5595510601997375,
+   "middle third": 0.23206722736358643,
+   "high SNR third": 0.13611064851284027
+  },
+  "snr_tercile_edges": [
+   3.946379274249535,
+   10.800262693577166
+  ]
+ },
+ "figure_record_cell37": {
+  "record": 707,
+  "snr": 6.023648655158186,
+  "P_prob_max_within_0.4s_of_P": 0.3559485077857971,
+  "pct_P_on_S_by_run": {
+   "picker alone (U-Net, 1 decoder)": [
+    22.75,
+    22.5,
+    24.5
+   ],
+   "multi-task (U-Net, shared encoder, 2 decoders)": [
+    22.25,
+    21.25,
+    90.5
+   ]
+  }
+ },
+ "multitask_waveform_error_mean": 0.3306601345539093,
+ "moe_other_seeds_outside_notebook": {
+  "source": "scratchpad/encdec/exp_moe2.py (balance 1, the notebook's loss) and exp_moe.py (no balance term); same cell, seeds 1 and 2; now the Exercise of notebook section 7",
+  "with_balance_term": {
+   "seed0": {
+    "experts_error": 0.204,
+    "agreement_pct": 100.0
+   },
+   "seed1": {
+    "experts_error": 0.236,
+    "agreement_pct": 100.0
+   },
+   "seed2": {
+    "experts_error": 0.215,
+    "agreement_pct": 100.0
+   }
+  },
+  "one_decoder": {
+   "seed0": 0.216,
+   "seed1": 0.228,
+   "seed2": 0.199
+  },
+  "without_balance_term_agreement_pct": {
+   "seed0": 100.0,
+   "seed1": 58.5,
+   "seed2": 58.5
+  }
+ },
+ "_source": {
+  "notebook": "book/Chapter4-DeepLearning/mlgeo_4.6_AutoEncoder.ipynb (cell indices count from 0, all cells)",
+  "how": "values dumped by one extra cell appended to a copy of the notebook, executed with 'jupyter nbconvert --to notebook --execute --inplace' on 2026-12-02; the extra cell was removed and the executed copy saved as the notebook, so timings match the stored outputs",
+  "setup": "cells 3 (records, split) and 1 (constants); SNR quantiles = table printed by cell 3",
+  "baselines": "cell 7 (band-pass, Wiener, best gain per frequency) and cell 8 (STA/LTA, recorded or band-passed trace)",
+  "shapes": "cell 11 (no skips) and cell 25 (U-Net joins)",
+  "weights": "cells 11, 25, 36, 42, 48",
+  "autoencoder": "cell 14; compression ratio: Your turn (1) hidden answer cell 19",
+  "denoise_leaderboard": "cell 27",
+  "denoise_per_seed": "cell 26",
+  "pick_leaderboard": "cell 36",
+  "pick_per_seed": "cell 36",
+  "pretraining": "cell 40",
+  "few_label_leaderboard": "cell 45 (3 sets of 20 labeled records x 3 seeds)",
+  "few_label_per_seed": "cell 45",
+  "mixture_of_experts": "cell 48",
+  "denoise_error_structure": "dump cell, from the outputs of cells 7 and 26: arithmetic and geometric mean error, and mean error by SNR third of the test records",
+  "figure_record_cell37": "dump cell, the record and outputs of cell 37"
+ },
+ "_runtime": {
+  "nbconvert_execute_inplace_wall_s": 198,
+  "torch_threads": 1,
+  "machine": "laptop CPU (darwin)"
+ }
+}
