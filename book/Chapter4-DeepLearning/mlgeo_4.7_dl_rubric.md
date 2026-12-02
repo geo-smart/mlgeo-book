@@ -1,4 +1,4 @@
-# 4.7 (continued) The rubric: best practice for deep learning in the geosciences
+# The rubric: best practice for deep learning in the geosciences
 
 This rubric is the checklist that closes section 4.7; the lab that measures many of its items is [4.7 Training and evaluating a network](mlgeo_4.7_ModelTraining.ipynb), and the optional [training clinic](mlgeo_4.7_training_clinic.ipynb) applies the same decisions to real miniPNW records. It collects, in one place, the checks that Chapter 4 teaches one network at a time. It has two readers. Students use it to design, train and evaluate a network for their project. An AI assistant (a coding agent asked to build or review a network) uses it as its specification: every item has an identifier, a check, and the evidence the agent must show. A claim without its evidence does not pass.
 

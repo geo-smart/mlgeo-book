@@ -56,9 +56,8 @@ This chapter teaches deep learning by building it up one piece at a time, in PyT
    - Pillar 3: training strategies — learning rate, batch size, early stopping, schedulers
    - Diagnosing broken training runs from their loss curves
    - The training clinic (optional): one convolutional detector on real miniPNW seismograms, six decisions measured station by station
-   - Hyperparameter search with Optuna
-   - The rubric: which network for which data structure (tables, grids, sequences, graphs)
-   - Checks with evidence for framing, design, training, evaluation and reporting, for students and AI assistants
+   - [What went wrong?](mlgeo_4.7_whats_wrong.ipynb): five training runs with one hidden error each, to diagnose, fix and check
+   - [The rubric](mlgeo_4.7_dl_rubric.md): which network for which data structure (tables, grids, sequences, graphs), and checks with evidence for framing, design, training, evaluation and reporting, for students and AI assistants
 
 9. **Physics-informed learning** (4.8)
    - Physics constraints as loss terms
