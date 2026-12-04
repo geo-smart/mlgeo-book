@@ -59,12 +59,12 @@ This chapter teaches deep learning by building it up one piece at a time, in PyT
    - [What went wrong?](mlgeo_4.7_whats_wrong.ipynb): five training runs with one hidden error each, to diagnose, fix and check
    - [The rubric](mlgeo_4.7_dl_rubric.md): which network for which data structure (tables, grids, sequences, graphs), and checks with evidence for framing, design, training, evaluation and reporting, for students and AI assistants
 
-9. **Physics-informed learning** (4.8)
-   - Physics constraints as loss terms
-   - A cooling-law ablation and a 1-D heat-diffusion PINN
-   - A finite-difference baseline that beats the PINN on the forward problem (~750x faster, 100x more accurate)
-   - An inverse PINN recovering diffusivity from 40 noisy samples, and a break-the-PINN loss-imbalance exercise
-   - Where PINNs stand in 2026, and neural operators as successors
+9. **Where to put the physics** (4.8)
+   - One synthetic system: a smoke plume carried east along 50°S by the jet and mixed by eddies, seen by six stations
+   - Physics in the loss: a PINN, with its residual by automatic differentiation, recovers the wind speed and eddy diffusivity; the weight λ chosen on a validation station; the exact solver wins the forward problem
+   - Physics in the data: a network trained on 3,000 simulations, and a rerun of the simulator that flags a jet outside the simulated range
+   - Physics in the inputs: fog at an airport from relative humidity instead of temperature and vapor pressure, with few training mornings and in a climate 4 °C warmer
+   - Physics in the architecture: periodic inputs, SHRED (a field from three sensor histories, compared with a plain network) and SINDy (an equation found by sparse regression), each written in a few lines
 
 10. **Time-series forecasting shootout** (4.9)
    - Baselines, SARIMA, gradient boosting, LSTM, and a transformer encoder on real geoscience series

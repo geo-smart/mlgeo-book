@@ -1,0 +1,485 @@
+---
+title: "Physics in a network:<br>four places to put it"
+subtitle: "Session 26 · Wed Dec 2 · Book section 4.8 (enrichment: 569 required, 469 optional)"
+title-slide-attributes:
+  data-background-color: "#faf7f2"
+---
+
+## {background-color="#faf7f2"}
+
+:::: {.columns}
+::: {.column width="45%"}
+[🌀]{.lecture-icon}
+
+### Today's question
+
+**A smoke plume circles 50°S past six stations. What are the jet speed and the eddy mixing, and what does the plume look like between the stations?**
+:::
+
+::: {.column width="55%"}
+![](figs/lec23d_physics_in_networks/plume_map.png){height="800px"}
+:::
+::::
+
+::: {.notes}
+1 minute. The deck of physics-informed machine learning, tied to notebook 4.8 (mlgeo_4.8_PINN.ipynb). It opens and closes on the canonical networks of Chapter 4. The system: in the mid-latitude troposphere, a plume of smoke or volcanic aerosol is carried east by the jet and spread by the eddies of the storm track. Satellites can follow a plume for weeks: a smoke-charged vortex from the 2019/20 Australian fires was tracked in the stratosphere for more than 13 weeks over 66,000 km (Khaykin et al., 2020, Commun. Earth Environ. 1, 22, doi:10.1038/s43247-020-00022-5); that vortex travelled westward, higher up, so it is an example of satellite tracking, not of our eastward transport. Instruments on islands, ships and coasts see a plume only when it passes over them. The map: the 50°S circle on a south polar map (Natural Earth 1:110m land), the six stations of the notebook (red: training, blue: the validation station at 40°E), the start of the plume south of Tasmania at 150°E, and the jet carrying it east. 50°S is mostly ocean, so the stations are idealized: islands, ships, satellite overpasses. We know the physics in its simplest form, advection and eddy mixing; the question of the day is where that knowledge can enter a network, and what each place gives. 4.8 is enrichment on Wed Dec 2 (schedule_fall2026.md): required for ESS 569, optional for ESS 469; the deck is self-paced unless you choose to present it. Ask the room: who has used a model whose equations they knew, but whose coefficients they did not? Reading: 4.8 Physics in a network (https://geo-smart.github.io/mlgeo-book/mlgeo-4-8-pinn); training and evaluating any network: lecture 24a (lec24a_train_and_evaluate.html).
+:::
+
+## Four canonical networks: no new row today
+
+![](figs/lec_framework/canonical_all.png){.r-stretch}
+
+::: {.takeaway}
+Physics adds no new row: it constrains any of these networks, in one of four places.
+:::
+
+::: {.notes}
+1 minute; the figure that opens and closes every deck of Chapter 4 (figscripts/lec_framework.py). No new row today. The networks of notebook 4.8 are a fully connected network (row 1) for the PINN, the simulation-trained estimator, the fog classifier and the plain comparison network of SHRED, and an LSTM (row 3, lecture 23) for SHRED. Physics changes what the network is trained on, what it reads, how it is built, or what its loss penalizes; the layers are the ones we know. The baselines to beat first are the same as always: no signal (no plume), and interpolation between stations. For a forward problem with known coefficients, the baseline is the classical solver itself, and it wins.
+:::
+
+## This lecture in the literature
+
+{{< include refs/lec23d_physics_in_networks_refs.qmd >}}
+
+::: {.notes}
+2 minutes. One published figure for each place, all reproduced under CC BY 4.0 (figs/lec23d_physics_in_networks/papers/SOURCES.md, licenses read on 2026-12-04). Loss: Cuomo et al. (2022, J. Sci. Comput. 92, 88, doi:10.1007/s10915-022-01939-z), a review of PINNs; the thumbnail is the dashed "Physics Informed Network" box of their Fig. 2: the output u, its derivatives by automatic differentiation, and the three loss terms (labeled data, boundary and initial conditions, residual of the equation). The network itself, the AutoDiff icon and the box that sums the terms with weights are cut. Data: Yuval & O'Gorman (2020, Nat. Commun. 11, 3295, doi:10.1038/s41467-020-17142-3): a random forest parameterization trained on coarse-grained output of high-resolution simulations of an idealized equatorial beta-plane atmosphere; panel a is the high-resolution run (hi-res), b the same model at 8 times coarser grid spacing (x8), c the coarse run with the random forest (x8-RF); the thumbnail keeps the titles and the tropics, down to just below 45°S, and cuts the colorbar. Inputs: Beucler et al. (2024, Sci. Adv. 10, eadj7250, doi:10.1126/sciadv.adj7250), two panels of their Fig. 1: the distribution of specific humidity q differs between a cold (blue) and a warm (red) climate; the distribution of relative humidity is the same in both, so one mapping holds in both climates. Architecture: Williams, Zahn & Kutz (2024, Proc. R. Soc. A 480, 20240054, doi:10.1098/rspa.2024.0054; figure and its number from arXiv:2301.12011 v2): weekly sea-surface temperature (NOAA weekly means 1992 to 2019, per the paper) reconstructed from 3 sensors. The maps are SST minus the mean field (an anomaly), not SST itself, which is why patches near 40°S are red; the colorbar has ticks from −4 to 4 but no units. Two rows of their Fig. 3A, the truth (top) and SHRED (bottom), two snapshots; the third row of the figure, a linear method (QR/POD) that misses the warm and cold patches, and the colorbar are cut so the thumbnail stays readable. Papers on other slides: Raissi et al. (2019, the PINN; redrawn), Yuval & O'Gorman (2020, Figs. 1 and 2), Rasp et al. (2018), Harder et al. (2023, hard and soft constraints), Williams et al. (2024, Fig. 1A), Brunton et al. (2016, SINDy; redrawn), Champion et al. (2019, SINDy autoencoder), Gao et al. (2026, SINDy inside SHRED), Kochkov et al. (2024, NeuralGCM). Reviews without a reusable figure: Karniadakis et al. (2021, Nat. Rev. Phys. 3, 422–440, doi:10.1038/s42254-021-00314-5), whose Box 2 names three of our places as observational bias (data), inductive bias (architecture) and learning bias (loss); Reichstein et al. (2019, Nature 566, 195–204, doi:10.1038/s41586-019-0912-1) on hybrid models. Ham et al. (2019, Nature 573, 568–572) trained their El Niño network first on CMIP5 simulations, then on reanalysis (abstract): physics in the data.
+:::
+
+## The plume along 50°S
+
+::: {style="text-align: center;"}
+![](figs/lec23d_physics_in_networks/hovmoller.png){height="645px"}
+:::
+
+::: {.credit}
+Synthetic (notebook 4.8, section 1): exact Fourier solution; U and K are examples, K of the order given by Held (1999), [Tellus A 51:59](https://doi.org/10.3402/tellusa.v51i1.12306).
+:::
+
+::: {.takeaway}
+The slope of the streak is U, its widening is K; peaks fall from 0.90 at 175°E to 0.51 at 40°E.
+:::
+
+::: {.notes}
+2 minutes; geoscience first. q(x, t) is the plume's aerosol optical depth along the 50°S circle, scaled so that the initial peak is 1. The equation: q_t + U q_x = K q_xx, advection by the jet and eddy mixing written as diffusion. The domain is periodic: the circle at 50°S is 2πR cos 50° = 25,731 km long. U = 20 m/s, a mid-latitude westerly, for example; one trip around takes 14.9 days. K = 10⁶ m²/s, the order of magnitude of the eddy diffusivity of the mid-latitude troposphere (Held, 1999, Tellus A 51(1), 59–70: "a kinematic diffusivity a bit smaller than ≈2×10⁶ m² s⁻¹", from a diffusive energy-balance model, so a heat diffusivity; enough for an order of magnitude). The plume starts at 150°E as a Gaussian 12° (860 km) wide. The simulator is exact: each Fourier mode moves east by Ut and is damped by exp(−K k² t), about 10 lines of code. This is a Hovmöller diagram, longitude against time, the usual view of anything that moves along a latitude circle. Six stations measure q every 6 hours for 10 days (41 times) with an error of standard deviation 0.03. Five train (red); the sixth, at 40°E (blue dashed), is the validation station. Peaks at the stations: 0.90, 0.76, 0.69, 0.62, 0.58, 0.51 (numbers.json, setup). Figure: figscripts/lec23d_physics_in_networks_figs.py.
+:::
+
+## Four places to put the physics
+
+![](figs/lec23d_physics_in_networks/four_places.png){.r-stretch}
+
+::: {.takeaway}
+Numbered in the notebook's order: 1 loss, 2 data, 3 inputs, 4 architecture.
+:::
+
+::: {.notes}
+1 minute; the map of the deck. (1) Loss: add the residual of the equation, weighted by λ, to the data term; this is the physics-informed neural network (PINN), the most common use and the first block today (notebook section 2). (2) Data: train the network on simulations, so it only ever sees physically possible examples (section 3). (3) Inputs: give it a quantity computed from the physics, relative humidity instead of temperature and vapor pressure (section 4). (4) Architecture: build structure into the model, from periodic inputs (sin x, cos x in section 2) to a recurrent reader of sensor histories (SHRED) or a model made of named terms (SINDy) (section 5). Each block: a published figure or a redrawing, then the notebook's result, with its number and a case where it failed. Figure: figscripts/lec23d_physics_in_networks_figs.py.
+:::
+
+## 1994 to 2019: the residual in the loss
+
+::: {style="text-align: center;"}
+![](figs/lec23d_physics_in_networks/after_raissi2019_burgers.png){height="618px"}
+:::
+
+::: {.credit}
+Redrawn after Raissi et al. (2019), [J. Comput. Phys. 378:686](https://doi.org/10.1016/j.jcp.2018.10.045), arXiv:1711.10561 Fig. 1: exact solution, points random. Earlier: Dissanayake & Phan-Thien [1994](https://doi.org/10.1002/cnm.1640100303), Lagaris et al. [1998](https://doi.org/10.1109/72.712178).
+:::
+
+::: {.takeaway}
+100 points with data on the edges; 10,000 points inside where only the equation is checked.
+:::
+
+::: {.notes}
+2 minutes. Training a network on the residual of a differential equation at collocation points is older than the name: Dissanayake & Phan-Thien (1994, Commun. Numer. Methods Eng. 10(3), 195–201) and Lagaris, Likas & Fotiadis (1998, IEEE Trans. Neural Netw. 9(5), 987–1000). Raissi, Perdikaris & Karniadakis named the physics-informed neural network and computed the derivatives by automatic differentiation (preprints arXiv:1711.10561 and 1711.10566, 2017; J. Comput. Phys. 378, 686–707, 2019, doi:10.1016/j.jcp.2018.10.045). Their Burgers' example: u_t + u u_x − (0.01/π) u_xx = 0 on −1 ≤ x ≤ 1, with u(0, x) = −sin(πx) and u(t, ±1) = 0. A network maps (t, x) to u. Its loss has two terms: the squared error at N_u = 100 points on the initial and boundary lines, where u is known (crosses), and the squared residual of the equation at N_f = 10,000 collocation points inside (dots), where nothing is measured. The derivatives of the network come from automatic differentiation, exact for the network, no grid. Below: the solution at t = 0.25, 0.50 and 0.75; the front sharpens into a shock at x = 0. N_u, N_f and the equation are read in the arXiv text; the field drawn here is the exact solution, not a network output, and the positions of the marked points are random, for example (the dots show 400 of the 10,000). Redrawn because the journal (Elsevier) and arXiv licenses do not allow reuse.
+:::
+
+## A PINN for the plume
+
+::: {style="text-align: center;"}
+![](figs/lec23d_physics_in_networks/pinn_loss.png){height="645px"}
+:::
+
+::: {.credit}
+Notebook 4.8, section 2, "The PINN" and "Your turn (1)".
+:::
+
+::: {.takeaway}
+U and K train with the weights; 500 random points check the equation at each update.
+:::
+
+::: {.notes}
+3 minutes; Your turn (1) of the notebook writes the residual with automatic differentiation: q_t = d(q, t), q_x = d(q, x), q_xx = d(q_x, x), return q_t + U * q_x - K * q_xx. The network maps (longitude, time) to q: three hidden layers of 32 tanh neurons; its inputs are sin x, cos x and t, so 0° and 360° give the same input and the field is periodic by construction (physics in the architecture, in one line). Starting weights random after torch.manual_seed(seed), seeds 0, 1, 2. Loss = data term + λ × physics term. Data term: mean squared error at the 5 training stations (41 times each, all in one batch). Physics term: at each update, 500 collocation points, random places and times with no measurement; automatic differentiation gives q_t, q_x and q_xx there. Why it works: the network is a chain of differentiable functions, so PyTorch applies the chain rule, as in backpropagation, but with respect to the inputs x and t (marked with requires_grad_(True)); create_graph=True keeps each derivative differentiable, which q_xx needs and so does the gradient of the physics term with respect to the weights. U and K are unknown: they are two more trainable numbers (as logarithms, to stay positive), from first guesses of 10 m/s and 3 × 10⁵ m²/s, and each update moves them along the gradient of the loss with the weights. That is the inverse problem. For data assimilation readers: this loss is a weak-constraint 4D-Var cost function without the background term; λ plays the ratio of observation-error to model-error variance. Inside the network, longitude is in radians and time in units of 10 days, so inputs, U and K are of order 0.01 to 10. Adam, learning rate α = 5 × 10⁻³, 3,000 updates. The network sizes, learning rates and numbers of steps of the notebook were set in trial runs against the true field, which a study could not do; the notebook says so once, in section 1.
+:::
+
+## Choosing λ on the validation station
+
+::: {style="text-align: center;"}
+![](figs/lec23d_physics_in_networks/lambda_sweep.png){height="645px"}
+:::
+
+::: {.credit}
+Notebook 4.8, section 2, "Choosing the weight λ", seed 0. Validation: the station at 40°E, never used in training. The true field is not used.
+:::
+
+::: {.takeaway}
+λ = 0.01, 0.1, 1 lie within 0.003 of the best: kept λ = 1. At λ = 100, U = 7.8 m/s.
+:::
+
+::: {.notes}
+2 minutes; the warning about loss weights. The two terms of the loss have different units (squared optical depth against squared optical depth per unit time squared), so their balance λ is a choice. Five values, seed 0. Validation rms: λ = 0.01: 0.0302; 0.1: 0.0306; 1: 0.0318; 10: 0.0621; 100: 0.1233 (numbers.json, lambda sweep). On 41 noisy samples an rms has a sampling error of about rms/√(2N) = 0.0033, so 0.01, 0.1 and 1 cannot be told apart. The rule: among the values within that error of the best, keep the largest, the most physics the validation station allows (rubric D8: choices on validation data). Kept: λ = 1. The station rejects large weights. With λ = 100 the physics term dominates: a faint, smeared field (largest value 0.20, against 1 in the truth) nearly satisfies the equation everywhere and costs less than fitting the stations; U ends at 7.8 m/s. A field of zeros satisfies the equation exactly. This is the balance problem of PINNs; Krishnapriyan et al. (2021, NeurIPS 34, arXiv:2109.01050) show PINNs failing to train on fast advection, and adaptive weighting of the terms is an active topic. With the truth, which we have only because the data are synthetic: field error 0.015 at λ = 0.01, 0.008 at 0.1, 0.012 at 1; validation could not see these differences, and we keep the choice validation made.
+:::
+
+## Between the stations
+
+::: {style="text-align: center;"}
+![](figs/lec23d_physics_in_networks/pinn_result.png){height="645px"}
+:::
+
+::: {.credit}
+Notebook 4.8, section 2, seed 0. Field error: rms(field − truth) at points more than 5° from every station, 41 times.
+:::
+
+::: {.takeaway}
+Field error 0.157 without physics, 0.012 with it; the PINN finds U = 19.8 m/s.
+:::
+
+::: {.notes}
+2 minutes. Left: the truth. Middle: the same network, data term only. It passes through the five stations, but between them it invents a field: a westward branch from 150°E to 40°E that no physics allows, and it gets the validation station wrong (val rms 0.196). Right: the PINN with λ = 1. The residual at random points forces the streak to be continuous and straight where no station sees it, at the right slope. Seed 0 recovers U = 19.8 m/s (truth 20) and K = 0.78 × 10⁶ m²/s (truth 1.0 × 10⁶). U, set by the delay between stations, is found in about 1,000 updates; K, set by the slow widening of the peaks, overshoots to more than 1.5 times the truth near update 500, falls to about 0.72 and was still rising at the end (0.89, 0.72, 0.78 × 10⁶ m²/s at updates 1,000, 2,000 and 3,000, seed 0; the notebook's right panel). Ask the room: which station constrains K the most? (The farthest downstream, where the plume is widest.) Figure: figscripts/lec23d_physics_in_networks_figs.py retrains both networks for seed 0 with the code of section 2 and stops if the results differ from numbers.json; they matched (0.1570 and 0.0116).
+:::
+
+## Leaderboard: the field between stations (4.8)
+
+![](figs/lec23d_physics_in_networks/pinn_board.png){.r-stretch}
+
+::: {.credit}
+Notebook 4.8, section 2. Bar: mean; dot: one seed (0, 1, 2). U, K: mean of 3 seeds. Train: seconds per run in the run of the saved notebook, one CPU thread.
+:::
+
+::: {.takeaway}
+PINN 0.013 ± 0.002, twelve times below the network without physics (0.157 ± 0.032). Given U and K, the exact solver takes under 1 ms, error 0.
+:::
+
+::: {.notes}
+2 minutes. The leaderboard format of lecture 24a: ranked by the score, baselines as rows, cost columns. Score: rms(field − truth) at points more than 5° from every station, over all 41 times; lower is better. Baselines: no plume (q = 0) 0.198; linear interpolation along the circle between the five training stations 0.154. Network on the stations only: 0.157, 0.125, 0.188 (seeds 0, 1, 2), mean 0.157 ± 0.032 (sample std): no better than interpolation, a tie (rubric E3). PINN, λ = 1: 0.0116, 0.0146, 0.0141, mean 0.013 ± 0.002; U = 19.84, 19.83, 19.83 m/s; K = 0.78, 0.71, 0.71 × 10⁶ m²/s, on all three seeds (numbers.json, PINN vs plain). Training time: 24.9 to 25.0 s per PINN run and 4.3 to 4.7 s without physics, in the run of the saved notebook on a laptop CPU that other jobs were loading; times vary with the load. The warning (notebook section 2): with U, K and the initial plume known, the forward problem is solved exactly by the Fourier simulator in under 1 ms, with error 0, against 25.0 s of PINN training and an error of 0.012 (seed 0). Do not use a PINN for a clean forward problem; a finite-difference scheme would also take milliseconds. The PINN earns its cost where the solver has no slot: scattered noisy measurements, unknown coefficients, an unknown initial state.
+:::
+
+## 2020: trained on coarse-grained high-resolution runs
+
+:::: {.columns}
+::: {.column width="51%"}
+![](figs/lec23d_physics_in_networks/papers/yuval2020_fig1abc_no_colorbar.png){height="610px"}
+:::
+
+::: {.column width="49%"}
+![](figs/lec23d_physics_in_networks/papers/yuval2020_fig2a_mean_precipitation.png){height="610px"}
+:::
+::::
+
+::: {.credit}
+Yuval & O'Gorman (2020), [Nat. Commun. 11:3295](https://doi.org/10.1038/s41467-020-17142-3), Fig. 1 (colorbar cut) and Fig. 2 (panel a cropped, letter removed), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+:::
+
+::: {.takeaway}
+x8 alone: one rain peak on the equator. x8 with the random forest: the two peaks of hi-res.
+:::
+
+::: {.notes}
+2 minutes; physics in the data, a success. Yuval & O'Gorman (2020, Nat. Commun. 11, 3295, doi:10.1038/s41467-020-17142-3). The model: an idealized atmosphere on an equatorial beta plane (a channel around the equator, no land). They ran it at high resolution (hi-res), coarse-grained its output to a grid 8 times coarser, and trained a random forest (RF) on that output to predict the subgrid tendencies a coarse model misses. The training data are therefore simulations that resolve the physics. Left, Fig. 1: precipitable water in one snapshot. (a) hi-res; (b) x8, the same model at 8 times coarser grid spacing (96 km), with no convection parameterization (SAM, their model, has none); (c) x8-RF, the coarse model with the random forest supplying the subgrid tendencies. The colorbar of Fig. 1 (precipitable water, 0 to 60 mm) is cut so the panels can be drawn larger. The x8 run concentrates moisture in a narrow band at the equator; x8-RF is closer to hi-res. Right, panel a of Fig. 2: zonal-mean precipitation against latitude. x8 has one tall equatorial peak where hi-res has two peaks just off the equator; x8-RF follows hi-res. Panel b of their Fig. 2 (not shown) gives the same picture for extreme precipitation (99.9th percentile). The title of the paper says "stable": the coarse model ran with the learned scheme inside it. No numbers are read off these plots here. A random forest, not a network: the place of the physics (the training data) is the same. Next: what happens when the climate leaves the range of the simulations.
+:::
+
+## 2018: trained on one climate, tested warmer
+
+:::: {.columns}
+::: {.column width="52%"}
+![](figs/lec23d_physics_in_networks/papers/rasp2018_fig5b_generalization_warmer_climate.png){height="600px"}
+:::
+
+::: {.column width="48%"}
+![](figs/lec23d_physics_in_networks/rasp2018_design.png){height="600px"}
+:::
+::::
+
+::: {.credit}
+Left: Rasp, Pritchard & Gentine (2018), [arXiv:1806.04731](https://arxiv.org/abs/1806.04731) (PNAS 115:9684), Fig. 5B, panel B cropped, panel letter removed, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (arXiv version). Right: the design of their Fig. 5B, drawn here.
+:::
+
+::: {.takeaway}
+NNCAM, reference climate only: 2.4 K off at +4 K. With +4 K runs in training: about 0.5 K.
+:::
+
+::: {.notes}
+2 minutes; physics in the data, and its limit. Rasp, Pritchard & Gentine (2018, PNAS 115(39), 9684–9689, doi:10.1073/pnas.1810286115; the figure is taken from the arXiv version, arXiv:1806.04731 v3, which is CC BY 4.0, while the PNAS version is CC BY-NC-ND). A network learned the subgrid heating and moistening of clouds from a superparameterized climate model (SPCAM), which resolves convection in small embedded models; the training data are simulations. Plotted: the global-mean, mass-weighted absolute temperature difference to SPCAM, against an increase of the sea-surface temperature of 0 to 4 K. NNCAM, trained on the reference climate only (red dots), drifts to about 2.4 K at +4 K; NNCAM-ref+4K, trained on both the reference and the +4 K climate (diamonds), stays near 0.5 K at every increment. Values read off the plot (SOURCES.md). The other two series are a network trained on the +4 K climate only (NNCAM+4K) and the model with its conventional parameterization (CTRLCAM). Right: the design, drawn here from the legend and the x axis of Fig. 5B: which climate each network was trained on (shaded) and the five climates, 0 to +4 K in steps of 1 K, where each was tested; it carries no values. A network trained on simulations knows the physics only inside the range it saw. Our next slide tests that on the plume.
+:::
+
+## Train on 3,000 simulations, no equation in the loss
+
+![](figs/lec23d_physics_in_networks/sim_training.png){.r-stretch}
+
+::: {.credit}
+Notebook 4.8, section 3; seeds 0, 1, 2.
+:::
+
+::: {.takeaway}
+In range: U = 20.0 to 20.1 m/s. A 45 m/s jet, outside the range: 12.5 to 15.7 m/s.
+:::
+
+::: {.notes}
+3 minutes; Your turn (2) of the notebook writes the physical check: rerun = simulate(p["U"], p["K"], p["lon0"], p["width"], t_obs)[:, STATIONS], then the rms of rerun − s. Same stations as the PINN, a different question: four numbers (U, K, start and width of the plume), from which the simulator gives the whole field. Run the simulator 3,000 times and train a network on its output, as climate scientists train emulators on climate-model runs. The prior, the range of values we consider possible before seeing the stations and the only range the network will see: U uniform between 10 and 30 m/s; K between 3 × 10⁵ and 3 × 10⁶ m²/s, uniform in log K so that each factor of the range gets as many draws; start between 120°E and 180°E; width between 8° and 16°. Each simulation is sampled at the six stations (41 times, so 246 numbers) with the measurement error of the observations. A fully connected network (64 and 32 neurons) returns the four numbers; mean squared error on the four scaled parameters, the loop of 4.7 section 2.4 (one_epoch, train_model with the best-epoch checkpoint), Adam, α = 3 × 10⁻³, batches of 32, 40 epochs. On 500 held-out simulations: U rms error 0.53, 0.44, 0.48 m/s; median K error 9.2, 8.0, 9.3% (seeds 0, 1, 2). On the observed plume: U = 20.0, 20.1, 20.0 m/s; K = 0.97, 0.96, 0.91 × 10⁶ m²/s, closer than the PINN's K. The simulator run with the network's numbers gives a field error of 0.006 (seed 0), half the PINN's 0.013, because the simulator itself is exact here. For a jet at 45 m/s, outside the prior, it returns U = 12.5, 14.5 and 15.7 m/s: the plume goes around 1.5 times in 10 days, a pattern no simulation shows, and the network answers with a number inside its prior anyway (rubric A7, check the range). The rerun: observed plume, rms 0.031, the measurement error; fast jet, 0.224, seven times larger, so the estimate does not explain the data (numbers.json, rerun check, seed 0). An emulator trained on present-climate runs and applied to a warmer climate takes the same risk. Ham et al. (2019) trained their El Niño network first on CMIP5 simulations, then on reanalysis.
+:::
+
+## 2024: inputs that hold in a warmer climate
+
+::: {style="text-align: center;"}
+![](figs/lec23d_physics_in_networks/papers/beucler2024_fig1_q_rh_panels.png){height="640px"}
+:::
+
+::: {.credit}
+Beucler et al. (2024), [Sci. Adv. 10:eadj7250](https://doi.org/10.1126/sciadv.adj7250), Fig. 1, the q and RH panels cropped and placed side by side, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+:::
+
+::: {.takeaway}
+q (left): the cold (blue) and warm (red) climates differ. RH (right): the two overlap.
+:::
+
+::: {.notes}
+2 minutes; physics in the inputs. Beucler, Gentine, Yuval, Gupta, Peng, Lin, Yu, Rasp, Ahmed, O'Gorman, Neelin, Lutsko & Pritchard (2024, Science Advances 10(6), eadj7250; arXiv:2112.08440). Two panels of their Fig. 1: the distribution of specific humidity q, a raw input of a learned convection scheme, in a cold (blue) and a warm (red) climate, and the distribution of relative humidity RH after the physical transformation. Specific humidity grows about 7% per degree of warming, so the warm climate's q extends to about 16 where the cold one stops near 8 (units as in the paper's figure): outside the range the network saw, the failure of the Rasp slide. RH has the same distribution in both climates, so one mapping holds in both. Their full figure also transforms temperature into a plume buoyancy and scales the latent heat flux; the transformations are computed in custom layers or before training, and the network itself is unchanged. That is the move the notebook makes with fog.
+:::
+
+## Fog at an airport: raw reports or relative humidity
+
+![](figs/lec23d_physics_in_networks/features.png){.r-stretch}
+
+::: {.credit}
+Synthetic (notebook 4.8, section 4). RH by the Magnus formula (Alduchov & Eskridge, 1996). Balanced accuracy on 5,000 test mornings; seeds 0, 1, 2.
+:::
+
+::: {.takeaway}
+200 mornings: RH 0.895, raw 0.864. 4 °C warmer: RH 0.899, raw 0.850.
+:::
+
+::: {.notes}
+3 minutes; Your turn (3) of the notebook writes RH = 100 * e / e_sat(T). An airport weather station reports the air temperature T, the water vapor pressure e (a climate model carries it as specific humidity) and the wind. Radiation fog forms at dawn when the air near the ground is close to saturation and the wind too weak to mix in drier air. e_s(T) grows about 7% per degree, so RH = 100 e / e_s(T), not e, says how close the air is to fog. Synthetic truth, for example at one airport in winter: T normal with mean 4 °C and standard deviation 3 °C; the dew-point depression exponential with mean 1.5 °C, which sets RH; wind gamma-distributed with mean 3 m/s. Fog is reported when RH > 95% and wind < 3 m/s; 5% of the reports are flipped, so the rule itself scores 0.913 against the reports (the dotted ceiling). Left: e against T, with the RH = 95% curve, for the present climate (fog blue, clear grey) and the +4 °C climate (yellow), where e is 30% larger on average (7.5 against 9.8 hPa). Middle: RH against wind with the rule's box. The same small network (two hidden layers of 16 ReLU neurons, cross-entropy) reads either (T, e, wind) or (RH, wind), trains on the first 50, 200 or 1,000 mornings, validates on 500, and is tested on 5,000 mornings of the present climate and of a climate 4 °C warmer with the same RH and wind. Balanced accuracy: the mean of the fractions of fog and of clear mornings called correctly; 0.5 is a coin toss. With 200 mornings, every RH network (0.891, 0.902, 0.894) beats every raw network (0.868, 0.862, 0.862). With 1,000: 0.907 against 0.899. At 50, one raw network (seed 1) called every morning clear (0.50); read every run (rubric D7). In the warmer climate the raw networks trained on 200 mornings lost 0.014 (0.864 to 0.850, one seed 0.835); the RH networks lost nothing. With 1,000 mornings neither lost more than 0.002. The loss is small because e_s(T) is nearly straight over the 10 °C the network saw, so the raw network extends the fog boundary almost correctly; in Beucler et al. the warm-climate inputs lay much farther out of range. The fog distributions and training sizes were set in trial runs that looked at the test scores of an earlier version (stated in the notebook, section 1).
+:::
+
+## 2023: the same constraint in the loss or in a layer
+
+:::: {.columns}
+::: {.column width="58%"}
+<br>
+
+![](figs/lec23d_physics_in_networks/papers/harder2023_fig1_softmax_constraint_layer.png){width="100%"}
+:::
+
+::: {.column width="42%"}
+![](figs/lec23d_physics_in_networks/papers/harder2023_fig8_lr_hr_soft_smcl.png){height="630px"}
+:::
+::::
+
+::: {.credit}
+Harder et al. (2023), [JMLR 24(365)](https://jmlr.org/papers/v24/23-0158.html), Fig. 1 and Fig. 8 (four panels cropped and rearranged, colorbar cut), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+:::
+
+::: {.takeaway}
+Soft (in the loss): stripes amplified along the band. Hard (SmCL, bottom right): stripes reduced.
+:::
+
+::: {.notes}
+2 minutes; the bridge from physics in the loss to physics in the architecture. Harder, Hernandez-Garcia, Ramesh, Yang, Sattegeri, Szwarcman, Watson & Rolnick (2023, JMLR 24(365), 1–40; arXiv:2208.05424). The task is downscaling: from a low-resolution (LR) map of ERA5 total column water to a map 4 times finer, compared with the high-resolution truth (HR). Physics: the mean of the fine pixels inside one coarse pixel must equal the coarse value (mass is conserved). Left, Fig. 1: the softmax constraint layer (SmCL). The network predicts ỹ for the 2 × 2 fine pixels; the last layer rescales exp(ỹ) so that their mean is exactly the coarse value x. The constraint holds for every output by construction, whatever the weights. Fig. 1 draws the 2× case (a 2 × 2 super-pixel); for 4× each coarse pixel holds 4 × 4 fine pixels. Right, four panels of their Fig. 8, one test sample: LR input, HR truth, a CNN trained with the same constraint as an extra term of the loss (soft), and the CNN with SmCL (hard). The paper's caption: the unconstrained CNN (cut here) already shows artifacts in the lower left; the soft constraint amplifies them and the hard constraint layers decrease them. So the stripes along the band of high water are not created by the soft constraint; it makes them stronger. Same idea as our λ: a soft constraint is a weighted term that trades against the data term; a hard constraint cannot be traded. Their Fig. 8 also shows three other constraint layers (additive, scaled additive, multiplicative), cut here. Beucler et al. (2021, Phys. Rev. Lett. 126, 098302; not CC BY) closed the energy and water budgets of a learned convection scheme exactly with constraint layers, the same move.
+:::
+
+## 2024: SHRED, an LSTM over sensor histories
+
+::: {style="text-align: center;"}
+![](figs/lec23d_physics_in_networks/papers/williams2024_fig1a_shred_architecture.png){height="480px"}
+:::
+
+:::: {.columns}
+::: {.column width="34%"}
+![](figs/lec23d_physics_in_networks/papers/williams2024_fig3a_truth_shred_rows.png){height="215px"}
+:::
+
+::: {.column width="66%"}
+::: {.credit}
+Williams, Zahn & Kutz (2024), [arXiv:2301.12011v2](https://arxiv.org/abs/2301.12011v2) ([Proc. R. Soc. A 480:20240054](https://doi.org/10.1098/rspa.2024.0054)): top, Fig. 1, panel A only; left, Fig. 3A, two rows cropped (truth, SHRED); both from the arXiv source, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+:::
+
+::: {.takeaway}
+Two stacked LSTMs read the last k times at 3 sensors; a shallow decoder returns the whole field.
+:::
+:::
+::::
+
+::: {.notes}
+1 minute. Williams, Zahn & Kutz (2024, Proc. R. Soc. A 480, 20240054; figure and its number from arXiv:2301.12011 v2). Left: snapshots of a field, with three sensors (colored markers). The values at the sensors, y_(t−k) to y_t, enter two stacked LSTM layers (lecture 23), one time after the other. The last hidden state goes to a shallow decoder network, a small fully connected network, which returns the full field x̂_t. The structure states that a short history at a few fixed points determines the field. In the paper they reconstruct weekly global sea-surface temperature from 3 sensors: bottom left, two rows of their Fig. 3A, the truth (top) and SHRED (bottom), SST minus the mean field. Next: the same structure, built in the notebook for the plume.
+:::
+
+## SHRED: a field from three sensor histories
+
+![](figs/lec23d_physics_in_networks/shred.png){.r-stretch}
+
+::: {.credit}
+Notebook 4.8, section 5.1; 200 test simulations, seeds 0, 1, 2. After Williams, Zahn & Kutz (2024), Fig. 1A.
+:::
+
+::: {.takeaway}
+SHRED 0.049; a plain network on the same 2-day window 0.048; on the last time only 0.121.
+:::
+
+::: {.notes}
+2 minutes; physics in the architecture, tested. Physics: the sensor history in the structure; the transport learned from simulations. A shallow recurrent decoder (SHRED; Williams, Zahn & Kutz, 2024, Proc. R. Soc. A 480, 20240054) reads the recent history at a few fixed sensors with an LSTM (lecture 23) and maps the LSTM's last state to the full field with a small decoder (in the paper often to a few SVD modes, patterns that can be read). The structure states that a short history at a few fixed points determines the field: a plume seen at 175°E a day ago and not yet at 265°E is between them. Ours: 3 stations (175°E, 265°E, 355°E), the last 8 times (2 days), an LSTM of 32 units, a decoder 64 → 72 that gives the field every 5°. Samples are 2-day windows of the simulations of the previous block: 600 simulations train (3,600 windows), 100 validate, 200 test, so no plume is on both sides of a split. 40 epochs, with the checkpoint (best epochs 39, 31, 36). Test rms: SHRED 0.0492, 0.0497, 0.0494; a plain fully connected network (24 → 64 → 64 → 72) on the same windows, flattened: 0.0487, 0.0479, 0.0483; the same network on the last time only: 0.121; interpolation between the 3 sensors 0.170; no plume 0.198 (numbers.json, SHRED and plain networks). So the gain comes from the simulations (physics in the data) and from the sensor history; the LSTM adds nothing measurable on this problem and trained about four times slower in this run (17.4 against 4.3 s per run). Williams et al. reconstructed weekly global sea-surface temperature from 3 sensors (literature slide). Sparse radiosondes, buoys or ground networks pose the same problem. The authors' SHRED code exists; the notebook writes the core in a few lines.
+:::
+
+## 2016: SINDy finds the equation
+
+::: {style="text-align: center;"}
+![](figs/lec23d_physics_in_networks/after_brunton2016_sindy.png){height="645px"}
+:::
+
+::: {.credit}
+Redrawn after Brunton, Proctor & Kutz (2016), [PNAS 113:3932](https://doi.org/10.1073/pnas.1517384113), Fig. 1. True Lorenz coefficients, not a regression run.
+:::
+
+::: {.takeaway}
+No network: the library holds the physics; sparsity keeps 7 of 30 coefficients.
+:::
+
+::: {.notes}
+2 minutes. Brunton, Proctor & Kutz (2016, PNAS 113(15), 3932–3937; arXiv:1509.03580). Sparse identification of nonlinear dynamics (SINDy) is not a network. Measure the state X(t) and its time derivative; build a library Θ(X) of candidate terms, one column per term (1, x, y, z, x², xy, ...), one row per time; find a coefficient matrix Ξ with few nonzero entries such that dX/dt = Θ(X) Ξ. The model is a sum of named terms, so every fitted weight is a physical coefficient: interpretable by construction. That is why it sits with the architecture. Drawn with the Lorenz system (σ = 10, ρ = 28, β = 8/3): 7 nonzero coefficients out of 30. The paper solves it by sequentially thresholded least squares: least squares, set the small coefficients to zero, solve again with the rest, repeat. Rudy et al. (2017, Sci. Adv. 3, e1602614) extended it to partial differential equations (PDE-FIND), with derivatives in space in the library. In ocean and atmosphere science, equation discovery finds subgrid closures in high-resolution simulations, for example of ocean eddies (Zanna & Bolton, 2020, GRL 47, e2020GL088376). Redrawn because the PNAS user license and the arXiv license do not allow reuse. Packages: pysindy (de Silva et al., 2020, JOSS 5, 2104); the notebook writes the core in a few lines instead.
+:::
+
+## SINDy on the plume: clean, noisy, smoothed
+
+::: {style="text-align: center;"}
+![](figs/lec23d_physics_in_networks/sindy.png){height="645px"}
+:::
+
+::: {.credit}
+Notebook 4.8, section 5.2. Threshold chosen on the last 30% of the times; smoothing from the measurement error.
+:::
+
+::: {.takeaway}
+Clean: the true equation. Noise 0.03: a wrong one. Smoothed: U close, K lost, extra terms.
+:::
+
+::: {.notes}
+3 minutes; Your turn (4) of the notebook writes one thresholding step: small = np.abs(xi) < threshold. Library: q, q_x, q_xx, q q_x, q², q_xxx, computed by finite differences on the field of section 1, hourly on the 1° grid. The answer should be ξ(q_x) = −U and ξ(q_xx) = K, all others 0; with x in 1,000 km and t in days, −U = −1.728 and K = 0.0864. Fit on the first 70% of the times; the threshold (0.01, 0.03, 0.1 or 0.3) is the one that best predicts q_t on the last 30% (ties: the larger), so it is chosen on validation times. The threshold has the units of the coefficients: 0.1 and 0.3 exceed K and remove diffusion whatever the noise. Clean field (threshold 0.03): −1.728 q_x + 0.086 q_xx, U and K to three digits. Noisy field, error of standard deviation 0.03 at every point (threshold 0.1): 0.105 q − 1.672 q q_x − 0.225 q², a wrong equation; finite differences amplify the noise (q_xx divides by Δx²). Noisy, then smoothed by a Gaussian filter of 2 h and 2°, the widest filter whose removed part, rms(noisy − smoothed), stays at or below the measurement error 0.03 (threshold 0.01): advection back (−1.650), no diffusion, and four terms that are not in the physics (0.129 q, −0.171 q q_x, −0.264 q², −0.016 q_xxx). SINDy needs dense, nearly noise-free fields; the PINN found U and K from five noisy stations because it was given the form of the equation.
+:::
+
+## 2019: SINDy inside an autoencoder
+
+::: {style="text-align: center;"}
+![](figs/lec23d_physics_in_networks/papers/champion2019_fig1_sindy_autoencoder.png){height="645px"}
+:::
+
+::: {.credit}
+Champion, Lusch, Kutz & Brunton (2019), [PNAS 116:22445](https://doi.org/10.1073/pnas.1906995116), Fig. 1, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+:::
+
+::: {.takeaway}
+The encoder learns coordinates z where SINDy finds a sparse equation; one loss trains both.
+:::
+
+::: {.notes}
+2 minutes; the step from SINDy on measured variables to SINDy inside a network. Champion, Lusch, Kutz & Brunton (2019, PNAS 116(45), 22445–22451; arXiv:1904.02107). SINDy needs the right variables: on our plume we gave it q and its derivatives. When the measurements are many (a field, a video) and the good variables are unknown, an autoencoder (lecture 23c) learns them. (A) An encoder φ maps the measurements x(t) to a few latent coordinates z(t); a decoder ψ maps them back to x̂(t). (B) SINDy on the latent coordinates: dz/dt = Θ(z) Ξ, with the library Θ of candidate terms (1, z₁, z₂, z₃, z₁², ...) and a sparse coefficient matrix Ξ (colored dots: the few nonzero terms). Bottom: one loss, the reconstruction error, plus two SINDy terms (the equation must predict dx/dt and dz/dt), plus an L1 penalty that keeps Ξ sparse, with weights λ₁, λ₂, λ₃. So the physics sits in the architecture (a bottleneck whose coordinates follow a sparse equation) and in the loss. The weights λ face the same balance problem as our λ. Next: the same idea with a recurrent encoder on sea-surface temperature.
+:::
+
+## 2026: SINDy inside SHRED
+
+::: {style="text-align: center;"}
+![](figs/lec23d_physics_in_networks/papers/gao2026_fig1a_sindy_shred.png){height="645px"}
+:::
+
+::: {.credit}
+Gao, Williams & Kutz (2026), [PNAS 123:e2508144123](https://doi.org/10.1073/pnas.2508144123), Fig. 1, panel A cropped (the letter of panel C painted over), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+:::
+
+::: {.takeaway}
+A GRU reads 3 SST sensors; SINDy fits its hidden states, so the network also returns equations.
+:::
+
+::: {.notes}
+2 minutes; an architecture that keeps interpretable dynamics, the bridge between the two previous blocks. Gao, Williams & Kutz (2026, PNAS 123(16), e2508144123; arXiv:2501.13329). Global sea-surface temperature maps are sampled at three sensors (circle, square, triangle); the lagged sensor time series feed a GRU (a recurrent unit, lecture 23) whose hidden states z evolve in time; a shallow decoder network (SDN) maps the last state back to the full SST map. During training, a SINDy loss term forces the hidden states to follow a sparse equation, printed at top right (ż₁ = 4.7 z₂ − 2.4 z₃, ...): oscillators in the latent space. The network therefore reconstructs the field and returns equations that can be read. Panel B of their figure (not shown) writes the loss: SHRED reconstruction + ensemble SINDy + sparsity; it is also a loss constraint. Champion et al. (2019, previous slide) did the same with an autoencoder. Not done in notebook 4.8; a project could try it on the plume.
+:::
+
+## 2024: NeuralGCM, a solver with a learned part
+
+::: {style="text-align: center;"}
+![](figs/lec23d_physics_in_networks/papers/kochkov2024_fig1_neuralgcm_dynamical_core_learned_physics.png){height="645px"}
+:::
+
+::: {.credit}
+Kochkov et al. (2024), [Nature 632:1060](https://doi.org/10.1038/s41586-024-07744-y), Fig. 1, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+:::
+
+::: {.takeaway}
+A dynamical core solves the equations of motion; a network learns the unresolved physics.
+:::
+
+::: {.notes}
+2 minutes; a hybrid model, physics in the architecture at global scale. Kochkov, Yuval, Langmore, Norgaard, Smith, Mooers, Klöwer, Lottes, Rasp, Düben, Hatfield, Battaglia, Sanchez-Gonzalez, Willson, Brenner & Hoyer (2024, Nature 632, 1060–1066; arXiv:2311.07222). Panel a: a learned encoder maps the inputs y_t (with forcings F_t and noise z_t) to the model state x_t; a differentiable dynamical core computes the dynamic tendencies from the equations of atmospheric motion; a learned physics module computes the physics tendencies (the processes the grid does not resolve); an ODE solver combines them; the step repeats n times; a learned decoder gives y_(t+n). Panel b: the learned physics is a neural network applied to each vertical column. Because the solver is differentiable, the whole model is trained end to end through many time steps. Compare with the plume: the Fourier simulator is our dynamical core; NeuralGCM keeps the solver for what the equations resolve and learns only what they do not.
+:::
+
+## Four places, four results
+
+::: {style="text-align: center;"}
+![](figs/lec23d_physics_in_networks/four_places_results.png){height="620px"}
+:::
+
+::: {.credit}
+Notebook 4.8, sections 2 to 5; 3 seeds: means, except the data place (range over seeds) and λ = 100 (seed 0). SINDy: one fit. Field error and SHRED: rms, lower is better. Fog: balanced accuracy, 200 mornings.
+:::
+
+::: {.takeaway}
+Failed where we measured it: λ = 100, the 45 m/s jet, SINDy at noise 0.03. RH did not fail.
+:::
+
+::: {.notes}
+2 minutes; the summary of notebook 4.8 (section 6), every number from numbers.json. (1) Loss: the PINN's field error 0.013 against 0.157 without physics; U = 19.8 m/s, K = 0.73 × 10⁶ m²/s (means of 3 seeds); λ = 100 smeared the field (seed 0: U = 7.8 m/s, largest value of the field 0.20 against 1 in the truth; red under the loss box). (2) Data: trained on simulations, the network found U = 20.0 to 20.1 m/s on the observed plume, inside the simulated range of 10 to 30 m/s; for a 45 m/s jet it returned 12.5 to 15.7, flagged only by rerunning the simulator (rms 0.224 against 0.031). (3) Inputs: balanced accuracy with 200 training mornings, 0.895 with RH against 0.864 with raw T and e (means of 3 seeds); 4 °C warmer, 0.899 against 0.850. (4) Architecture and structure: SHRED test rms 0.049, the plain network on the same history 0.048, on the last time only 0.121; SINDy gave U and K to three digits on a clean field and a wrong equation with noise of 0.03. When to use each place: the loss when you know the equation and the data are sparse and noisy; the data when you trust a simulator and the target lies inside its range; the inputs when a derived quantity keeps its range across regimes; the architecture when you know a symmetry, a structure or the form of the terms. Figure: figscripts/lec23d_physics_in_networks_figs.py.
+:::
+
+## Best practices: physics in a network
+
+| Step | Practice | Rubric |
+|---|---|---|
+| Baseline | no plume, interpolation; the exact solver for a forward problem | A6 |
+| Loss | λ on a validation station: the largest within its sampling error | D8 |
+| Data | simulated range covers the case; rerun the estimate | A7, E5 |
+| Architecture | compare with a plain network on the same inputs | E3 |
+| Seeds | 3 seeds; read every run | D7, E3 |
+
+: {tbl-colwidths="[17,65,18]"}
+
+::: {.notes}
+Leave this up. Each row is a line of the rubric in book section 4.7 (mlgeo_4.7_dl_rubric.md), with today's numbers. A6: no plume 0.198 and interpolation 0.154 on the same points as the networks; for a forward problem with known coefficients, the solver (under 1 ms, error 0) is the row to beat, and a PINN does not. D8: λ = 1 kept on the station at 40°E, the largest value within the sampling error (0.003) of the best; the SINDy threshold kept on the last 30% of the times; the SINDy smoothing from the measurement error. A7 and E5: the simulation-trained network returned 12.5 to 15.7 m/s for a 45 m/s jet outside its 10 to 30 m/s prior; the rerun (0.224 against the noise of 0.03) caught it. Architecture: SHRED (0.049) against a plain network on the same 2-day window (0.048): the comparison showed that the LSTM added nothing here. D7 and E3: one raw fog network of three (seed 1) called every morning clear (0.50) at 50 mornings; the network on the stations only (0.157 ± 0.032) ties interpolation (0.154). Physical input features have no rubric line; RH gave 0.895 against 0.864 with 200 mornings.
+:::
+
+## Now build it yourself: open 4.8
+
+1. `pixi run jupyter lab` → `mlgeo_4.8_PINN.ipynb`, Run all; Your turn (1): the residual by autodiff
+2. Your turn (2): rerun the simulator with the network's numbers
+3. Your turn (3): relative humidity from T and e
+4. Your turn (4): one thresholding step of SINDy; (5): place the physics for a system
+
+::: {.dim}
+PyTorch names: `torch.autograd.grad(..., create_graph=True)`, `nn.Parameter` for U and K, `np.linalg.lstsq` · the notebook runs in about 2.5 to 5 minutes on a laptop CPU · training loop: [lecture 24a](lec24a_train_and_evaluate.html)
+:::
+
+::: {style="text-align: center;"}
+![](figs/lec23d_physics_in_networks/four_places_tasks.png){height="230px"}
+:::
+
+::: {.notes}
+The strip under the tasks gives each place, numbered as on slide 6, with the notebook section that builds it and its Your-turn cell. Self-paced: 4.8 is enrichment on Wed Dec 2 (required for ESS 569, optional for ESS 469). If you present it, this deck takes about 35 minutes. Start "Run all" first: on 2026-12-04 the full notebook took 318 s of wall time on a laptop loaded by other jobs (load average about 375 on 10 cores) and 135 s of CPU time, so expect about 2.5 minutes on an idle laptop with one torch thread. Every printed score was identical in two runs; only the training times change. The longest cells are the λ sweep and the three-seed PINN runs (section 2), then the SHRED comparison (section 5.1). Each Your-turn cell needs only the cells above it, and is followed by a hidden answer cell. Priorities if time is short: task 1 (the residual) and the λ sweep that follows it. Expected answers: q_t = d(q, t); q_x = d(q, x); q_xx = d(q_x, x); return q_t + U * q_x - K * q_xx (task 1); rerun = simulate(p["U"], p["K"], p["lon0"], p["width"], t_obs)[:, STATIONS] and return np.sqrt(((rerun - s) ** 2).mean()) (task 2); return 100 * e / e_sat(T) (task 3); small = np.abs(xi) < threshold (task 4). Task 5 is prose: which place, and why, for cloud-top temperature from satellite radiances, a river plume seen by four moorings, and the student's project system.
+:::
+
+## Where physics fits
+
+![](figs/lec_framework/canonical_all.png){.r-stretch}
+
+::: {.takeaway}
+Any of these networks can carry physics. On the plume, the PINN cut the field error from 0.157 to 0.013; the exact solver still wins the forward problem.
+:::
+
+::: {.notes}
+1 minute; the closing statement, the same figure as the opening. Physics entered the same kinds of layers four ways: in the loss (a PINN, a fully connected network), in the data (a fully connected network trained on 3,000 simulations), in the inputs (relative humidity for a small classifier), in the architecture (periodic inputs; an LSTM encoder in SHRED, which did no better than a plain network on the same history; a model of named terms in SINDy; SINDy inside SHRED in Gao et al.; a differentiable solver in NeuralGCM). Each needed different physics. Three of the four failed in a case we could measure (λ = 100, the 45 m/s jet, SINDy on a noisy field); the physical input did not. Choose the place by what you know: the equation with unknown coefficients (loss), a simulator you trust over the range you need (data), a quantity that keeps its range across regimes (inputs), a symmetry, a structure or the form of the terms (architecture). Next: forecasting (4.9, lecture 26).
+:::
