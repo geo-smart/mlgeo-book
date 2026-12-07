@@ -1,196 +1,407 @@
 ---
-title: "Forecasting: skill, horizons,<br>and honest intervals"
-subtitle: "Session 26 · Wed Dec 2 · Book section 4.9"
+title: "Forecasting:<br>skill, horizons and intervals"
+subtitle: "Session 28 · Mon Dec 7 · Book section 4.9"
 title-slide-attributes:
   data-background-color: "#faf7f2"
 ---
 
 ## {background-color="#faf7f2"}
 
-[🔮]{.lecture-icon}
+[🛰️]{.lecture-icon}
 
 ### Today's question
 
-Every forecast competes with a one-line rule: *tomorrow equals today*.
+A GNSS station on a moving plate records its east position every day, to about a millimeter.
 
-**When does a trained model actually beat it — at which lead time, on which samples, by how much?**
+**How far ahead can we forecast its position, and how sure are we?**
 
 ::: {.dim}
-Reading: [4.9 Time series forecasting](https://geo-smart.github.io/mlgeo-book/mlgeo-4-9-timeseriesforecast) · Forecasting leaderboard opens today
+Reading: [4.9 Forecasting](https://geo-smart.github.io/mlgeo-book/mlgeo-4-9-timeseriesforecast) · training and evaluating any network: [lecture 24a](lec24a_train_and_evaluate.html) · forecasting leaderboard closes Wed Dec 9
 :::
 
 ::: {.notes}
-Geoscience runs on forecasts: atmospheric CO2, river discharge, glacier flow, groundwater, space weather. Today is a shootout — five model families, one real series, one temporal split, one metric helper, one programmatically built table — and then the three questions a single score hides: is the ranking stable across seeds, do the intervals mean what they claim, and where does skill run out (in lead time, and in event size). The persistence baseline discipline from 3.8 returns as the denominator of the day. Announce: the forecasting leaderboard opens today and closes Wed Dec 9; the Ch 4 quiz opens tomorrow.
+1 minute. The deck of forecasting, tied to notebook 4.9 (mlgeo_4.9_timeseriesforecast.ipynb). It opens and closes on the canonical networks of Chapter 4. The system: a GNSS station moves with its plate at a steady velocity, swings each year with the load of water and snow, and wanders with noise that is correlated in time. A forecast of its position has a use: when the observed position leaves the forecast range, something new has happened (a slow-slip event, magma inflation, a failing antenna monument). The question has two parts, and the deck follows them: how far ahead a forecast beats a simple rule (skill and its horizon), and how wide the range around it must be (intervals). Methods are taught on one synthetic station whose velocity, cycles and noise are known; the graded leaderboard track uses the same generator with a private seed, and the real Mauna Loa CO2 record is the diagnostic track. Ask the room: who has used a forecast with a range on it this week (weather, river stage, avalanche)? Announce: the forecasting leaderboard opened Wed Dec 2 and closes Wed Dec 9 (schedule_fall2026.md).
+:::
+
+## Four canonical networks: no new row today
+
+![](figs/lec_framework/canonical_all.png){.r-stretch}
+
+::: {.takeaway}
+Forecasting adds no new row: an LSTM (row 3) and trees on lag features, scored against baselines.
+:::
+
+::: {.notes}
+1 minute; the figure that opens and closes every deck of Chapter 4 (figscripts/lec_framework.py). Nothing new in the architecture today. The LSTM of notebook 4.9 is the recurrent network of lecture 23 and notebook 4.4: it reads the last 90 days and a linear layer gives the 90 days ahead. The second learned model is not a network: gradient boosting (LightGBM) on a table of lag features, the fully connected row's kind of input. What is new is how a forecast is tested: in time order, against persistence and a physical baseline, lead by lead, and with a range. The baselines to beat first are those of the recurrent row: persistence, seasonal naive and trend + seasons (rubric C3.3). Notebook 4.9 has no attention model, so the attention row lists only 4.4.
 :::
 
 ## This lecture in the literature
 
-{{< include refs/lec26_refs.qmd >}}
-
-::: {.takeaway}
-Forty years of forecasting competitions keep returning one verdict: baselines embarrass complexity — until verification discipline puts complexity to work.
-:::
+{{< include refs/lec26_forecasting_refs.qmd >}}
 
 ::: {.notes}
-Two minutes. Hyndman & Koehler: the metric paper — why percentage errors mislead near zero, and the origin of MASE, the scale-free score the leaderboard uses (MASE < 1 = beats the naive one-step rule at its own game). Makridakis: across large forecasting-competition collections, popular ML methods ranked below classical statistical baselines — the field-scale version of what today's table shows in miniature. Gneiting: the verification creed, sharpness subject to calibration — first make the intervals honest, then make them tight; today's coverage and CRPS checks implement it. Lam (GraphCast): the counterpoint — a learned model judged on the atmosphere's own verification suite, error curves per lead time, and it beat the operational ECMWF model; deep forecasting wins exactly when it submits to this discipline. Refs update monthly; bring candidates.
+2 minutes. Four learned forecasts in the geosciences, each scored against a reference; all CC BY 4.0 (figs/lec26_forecasting/papers/SOURCES.md, licenses read on 2026-12-06; DOIs checked in Crossref on 2026-12-06). Weather: WeatherBench 2 (Rasp et al., 2024, J. Adv. Model. Earth Syst. 16, e2023MS004019, doi:10.1029/2023MS004019; figure from arXiv:2308.15560v2, the latest arXiv version), the error of 500 hPa geopotential (Z500) against lead time, 0 to 10 days, for physics and learned models, with persistence and climatology as baselines; it returns on the horizon slide. Floods: Nearing et al. (2024, Nature 627, 559–563, doi:10.1038/s41586-024-07145-1), an LSTM-based model forecasting floods in ungauged basins, scored with F1 against the GloFAS nowcast from 0 to 7 days ahead; it returns after the leaderboard. Streamflow: Klotz et al. (2022, Hydrol. Earth Syst. Sci. 26, 1673–1693, doi:10.5194/hess-26-1673-2022), an LSTM that returns a distribution of daily streamflow; panel a of their Fig. 10 shows the 5–95% and 25–75% ranges and the observation at basin 14182500, USGS gauge Little North Santiam River near Mehama, Oregon (the axis has no unit in the figure). Their calibration check returns on the interval slides. GNSS: Chen et al. (2023, Remote Sens. 15, 3694, doi:10.3390/rs15143694), LSTM variants predicting the daily up position of station SEDR in northwest Washington (122.22 W, 48.52 N), trained on 2000.0–2011.9, validated on 2012.0–2014.9, tested on 2015.0–2022.9 (their section 4.1; "TURE" is their spelling). The forecast horizon and whether their decomposition was fit before the split are not stated in the text we read, and the predicted curves follow the day-to-day scatter, so read it as a one-step prediction, not a multi-day forecast. That is the question to ask of any forecasting paper: how far ahead, and against what baseline? Older classics without a reusable figure: Ham, Kim & Luo (2019, Nature 573, 568–572, doi:10.1038/s41586-019-1559-7), a convolutional network trained on climate-model runs, then reanalysis, whose abstract reports skilful El Niño forecasts up to one and a half years ahead; Kratzert et al. (2018, HESS 22, 6005–6022, doi:10.5194/hess-22-6005-2018), an early LSTM rainfall-runoff model, trained on 241 CAMELS basins (abstract).
 :::
 
-## The shootout
+## 2014: trend plus seasons at a real station
 
-- **Series**: Mauna Loa monthly CO₂ (real — NOAA GML, 1958–2023)
-- **Contestants**: persistence → seasonal naive → SARIMA → gradient boosting → LSTM → transformer
-- **Protocol**: one temporal split — train through 2019-08, test 48 months; features from the past only
+![](figs/lec26_forecasting/papers/bevis2014_fig1_pove_east_up_seasonal.png){.r-stretch}
 
-::: {.dim}
-The 2024 edition split these data samples randomly and typed its table by hand. Both went wrong; neither survives here.
-:::
-
-::: {.notes}
-The friendly case first: CO2 is long, regular, strongly seasonal, smooth trend — the sawtooth is northern-hemisphere vegetation drawing down CO2 each summer. Any model that cannot beat "repeat last year's shape" should embarrass its author. Protocol details that matter: a random split of a lag-feature table lets test rows sit between training rows from adjacent months — the temporal version of 3.8's leakage — and an unshifted rolling mean smuggles the target month into its own features; the 2024 edition did both, and its scores looked better than any real forecast could be. Every number today comes out of one metric helper, and the table is built programmatically from the stored predictions — never typed. Implementation names for the notebook: statsmodels SARIMAX, LightGBM with recursive one-step feedback, torch LSTM and transformer encoder forecasting all 48 months directly with anchoring.
-:::
-
-## The ranking, and what it cost
-
-![](figs/mlgeo_4.9_timeseriesforecast/shootout_mase_slide.png){.r-stretch}
-
-::: {.takeaway}
-SARIMA wins with a handful of parameters: it encodes exactly what this series is made of. Problem structure, not model capacity, is the bottleneck.
-:::
-
-::: {.notes}
-Read bottom-up. Persistence ignores trend and season — the floor. Seasonal naive copies last year's shape but freezes the trend, so it drifts below the observations by roughly the trend times the horizon; in this run every trained model clears it, but forecasting benchmarks keep finding runs where it does not — that is the recurring lesson. SARIMA: one differenced trend, one 12-month seasonal cycle, textbook order (1,1,1)×(1,1,1)₁₂ — very hard to beat on a series that is exactly trend plus cycle. The deep pair must learn that structure from 655 windows and needs anchoring (subtract the last context value) just to cope with levels it never saw — trees have the same problem, which is why LightGBM predicts the one-month *change*. The whiskers are the next slide's story. Ask the room before advancing: which entries could even produce a different number on a re-run?
-:::
-
-## The seed that was never consumed
-
-::: {.big-number}
-0.000 [LightGBM MASE spread across 5 seeds]{.unit}
-:::
-
-::: {.big-number}
-0.327–0.403 [transformer MASE across 3 seeds]{.unit}
-:::
-
-::: {.dim}
-As configured — no row or feature subsampling — LightGBM is deterministic: the seed is an inert knob. The transformer moves by a tenth of its own mean from initialization, batch order, and dropout alone.
+::: {.credit}
+Bevis & Brown (2014), [J. Geod. 88:283](https://doi.org/10.1007/s00190-013-0685-5), Fig. 1, north panel removed, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Station POVE, Porto Velho, Brazil; east and up position in meters.
 :::
 
 ::: {.takeaway}
-"We varied the seed" is evidence of robustness only when the algorithm actually consumes the seed. Report mean and spread; let the reader see whether the gaps beat the noise.
+Up: about 40 mm peak to peak, wrms misfit 6.1 mm; east: wrms 2.1 mm.
 :::
 
 ::: {.notes}
-A table entry from one training run is a sample from a distribution over seeds; reporting a sample as the mean is the same sin as reporting a point forecast without an interval. The zero is its own lesson: five identical scores do not demonstrate stability, they demonstrate that nothing random was running — check what your seed actually feeds before citing it. Here the ranges do not overlap, so the shootout order survives the seeds — a conclusion stated with evidence instead of hope, and not a general law: on a short series the gaps between models can be the size of these spreads, and a ranking from one run should not be trusted. Deterministic entries (baselines, SARIMA) have no spread by construction.
+1 minute; geoscience first. Bevis & Brown (2014, J. Geod. 88, 283–311, doi:10.1007/s00190-013-0685-5). The standard linear trajectory model of crustal motion geodesy: an offset, a velocity, and a two-term Fourier series (annual and semi-annual), fitted by least squares to daily positions. Shown: the east (top) and up (bottom) components of continuous GPS station POVE at Porto Velho in the Amazon Basin, about 2006 to 2012 (blue dots), with the fitted model (red). The annual cycle, about 40 mm peak to peak, is the elastic response of the crust to the seasonal water load of the basin (their caption). The red arrows mark a 50-year drought and wet seasons where the data leave the fitted cycle: the model assumes every year is the same. Weighted rms misfit 6.1 mm in the up component against 2.1 mm east (2.2 mm north, panel not shown): hydrological loading is largest on the vertical, which is why our synthetic east component has only a 3 mm annual cycle. This is the baseline a geodesist would write, and it is our third baseline today. The axis is in meters (0.02 m = 20 mm).
 :::
 
-## From a number to a range — and a check
+## One synthetic station, split in time
 
-![](figs/mlgeo_4.9_timeseriesforecast/fig_05.png){.r-stretch}
+![](figs/lec26_forecasting/station.png){.r-stretch}
 
-::: {.takeaway}
-The 90% interval caught 44 of 48 test months — 91.7% measured coverage. Nobody told the model that uncertainty compounds with lead time: the interval grows 2.3 → 6.3 ppm on its own. Mauna Loa CO₂ — NOAA GML.
-:::
-
-::: {.notes}
-Real data: Mauna Loa CO2, NOAA GML. The machinery: give the LSTM a quantile head — 48 × 19 outputs, one per horizon step per quantile level — trained on the pinball loss, which charges tau per unit of under-prediction and 1−tau per unit of over-prediction; its minimizer is exactly the tau-quantile. q05 and q95 give the 90% interval; q50 is a median forecast for free. The claim becomes verifiable, and verification is the point: coverage is computed, never assumed — quantile regression aims at calibration but nothing enforces it out of sample. Honest caveat from the notebook: 48 consecutive months from one forecast origin are strongly correlated, so this coverage estimate is itself noisy — another window could return 80% or 100%. Sorting quantiles at prediction time repairs the occasional crossing.
-:::
-
-## Score the whole distribution: CRPS
-
-::: {.big-number}
-0.766 ppm [quantile LSTM — mean CRPS]{.unit}
-:::
-
-::: {.big-number}
-0.886 ppm [point-forecast LSTM — MAE (= its CRPS)]{.unit}
-:::
-
-::: {.dim}
-CRPS — the continuous ranked probability score, forecast verification's standard — scores the full predictive distribution in data units; for a point forecast it reduces exactly to MAE. SARIMA's point forecast: 0.281 ppm.
+::: {.credit}
+Synthetic (mlgeo_synth.gnss_series, seed 11), notebook 4.9, section 1. True velocity 12 mm/yr, annual 3 mm, semi-annual 1 mm; white, flicker and random-walk noise.
 :::
 
 ::: {.takeaway}
-Spreading probability honestly earns real score even when the center is imperfect — but a well-placed point still wins. Sharpness, subject to calibration.
+2,922 days; the noise (std 2.38 mm) is as large as the seasons and wanders for months.
 :::
 
 ::: {.notes}
-The three numbers in one argument. The quantile model's CRPS beats its own median's MAE (1.051) and the point LSTM's 0.886: that comparison is the entire case for probabilistic forecasting in one line of output. Then the humility: SARIMA's point forecast at 0.281 beats the honestly wide distribution — calibration does not excuse a diffuse center, which is Gneiting's slogan operating in both directions. CRPS is the number atmospheric ensemble systems report; because it collapses to MAE, probabilistic and point forecasts compete on one scale. Estimator: twice the pinball loss averaged over the quantile grid — with 19 levels it slightly undervalues the extreme tails. Natural next contestant for the eager: SARIMA's own forecast distribution via get_forecast().conf_int().
+2 minutes. The generator draws 8 years of daily east position, 2015 to 2022: a velocity of 12 mm/yr (plate motion), annual and semi-annual cycles of 3 and 1 mm (hydrological loading), white noise of 1 mm, flicker noise of 2 mm (power proportional to 1/f) and random-walk noise of 0.5 mm (power proportional to 1/f²), the noise types of real GNSS series (Williams, 2003, J. Geod. 76, 483–494). There is no earthquake step. Top: the observed series and the true trend + seasons. Bottom: the seasons and the noise, standard deviation 2.38 mm (numbers.json, system). Because the noise is correlated in time, today's noise says something about tomorrow's; that is what the learned models will use. Split in time: train on 2015 to 2020, validate on 2021, test on 2022. A forecast is used after everything it learned from, so it is tested that way (rubric A4). In lecture 25, case 4, a network that forecast the position beat persistence on months inside its training years, then lost once the station moved beyond every training position; every learned model here forecasts the change from today's position (rubric A7). From each forecast date, the last observed day, each model forecasts the next 90 days: 276 forecast dates in validation and 276 in test, overlapping. Figure: figscripts/lec26_forecasting_figs.py, which rebuilds the data with the notebook's seed and checks every number against numbers.json.
 :::
 
-## Where does skill run out? Plot error vs lead time
+## Three scores for a forecast
 
-![](figs/mlgeo_4.9_timeseriesforecast/fig_06.png){.r-stretch}
-
-::: {.takeaway}
-On CO₂ (Mauna Loa — NOAA GML) the learned models beat persistence at every lead tested — their skill horizon lies beyond a year. Weather's is two weeks. The horizon is a property of the *series* as much as of the model.
-:::
-
-::: {.notes}
-Rolling-origin evaluation, the way operational systems are scored: models frozen as trained, the origin slides month by month through the test window, errors averaged per lead over 37 origins. Vocabulary: the skill horizon is the lead beyond which a model stops beating the reference — beyond it the model adds nothing over "no change". Weather models lose to climatology around two weeks because atmospheric chaos destroys the information in the initial state; monthly CO2 keeps its skill at every lead we measured because the structure carrying the forecast — trend plus annual cycle — never stops applying. That is the opposite answer to the same question, and the reason to always ask it. The references are instructive too: seasonal naive beats persistence only at intermediate leads (3–9) — near lead 12, persistence lands back in the same season. A single-number summary hides this whole dimension.
-:::
-
-## The largest event, missed in full
-
-![](figs/mlgeo_4.9_timeseriesforecast/fig_08.png){.r-stretch}
-
-::: {.takeaway}
-Bulk MAE 0.97 — excellent. The largest injected event, amplitude 50.2, was missed by 50.8: the model forecast the seasonal background and the flood happened anyway. Stratify your scoring by event size. Synthetic series (mlgeo_synth).
-:::
-
-::: {.notes}
-Synthetic on purpose (mlgeo_synth.inject_rare_events): we need ground truth about event amplitudes, which is exactly what a bulk metric never sees. Eight years of daily seasonal background, ~6 events per year, amplitudes drawn from a generalized Pareto tail (shape 0.5) — the extreme-value regime of real flood and surge records, where the largest future event routinely exceeds the largest yet observed. The forecaster gets every advantage (one-step-ahead, yesterday always in the features) and still: quiet days 0.62, mid-size events ~10.6, largest stratum 18.3 — thirty times the quiet floor, hidden because event samples are 56 of 730 test days. Both causes are structural: onsets are unpredictable from lag features, and the heavy tail guarantees the exam contains a magnitude the textbook never showed — 4.7's out-of-range lesson, now in amplitude instead of feature space. The repair is in the metric: stratified tables, event-window recall, or amplitude-weighted losses. A leaderboard scored on overall MAE would congratulate this model — which is the bridge to the next slide.
-:::
-
-## The leaderboard contract: two tracks
-
-| Track | Series | Holdout | Weight |
-|---|---|---|---|
-| A — CO₂, 12 months | real (NOAA) | **public** — the truth file is in the repo | diagnostic, none |
-| B — hidden synthetic, 90 days | GNSS-like (mlgeo_synth) | private seed, instructor's machine only | **graded** |
-
-::: {.dim}
-Track A is trivially gameable and the book says so in print: copying public numbers scores a perfect 0.0 — and defeats only the diagnostic. Metric: MASE, denominator from the training history.
-:::
-
-::: {.takeaway}
-A leaderboard is only as meaningful as its holdout is inaccessible. Saying that out loud is the lesson.
-:::
-
-::: {.notes}
-Honesty as pedagogy: the CO2 holdout months are public NOAA data, cached on every student's own disk by the notebook's download call, and the truth file is committed to the repo — so that track exists to exercise the submission pipeline and compare honest attempts, on your honor. The grade sits on Track B: a daily displacement series from mlgeo_synth.gnss_series (secular trend, annual and semi-annual cycles, colored noise — the GNSS records of Chapter 2), generated from a private seed and regenerated every year; students forecast the 90 days past the last history date, and the truth is never committed. Same design as 3.5's classification leaderboard: public score diagnostic, hidden test carries the weight — the fair-evaluation thread of the course, one more time. Submission: CSV via pull request; CI scores Track A and lists Track B as received. Opens today, closes Wed Dec 9.
-:::
-
-## What today adds to your toolkit {.smaller}
-
-| Question | Tool | On the CO₂ benchmark |
+| Score | Definition | true trend + seasons |
 |---|---|---|
-| Better than "no change"? | persistence baseline + MASE | naive MASE 6.09; four models beat 1.0 |
-| Is the ranking real? | seed spread per entry | spreads don't overlap — order stands |
-| Can I trust the range? | coverage of the interval | 91.7% measured vs 90% nominal |
-| Whole distribution? | CRPS (reduces to MAE) | 0.766 ppm vs point 0.886 |
-| Where does skill end? | error vs lead time | beyond a year — opposite of weather |
-| The events that matter? | tail-stratified scoring | largest event missed in full |
+| MAE | mean of \|y − ŷ\| over 276 dates × 90 leads | 1.56 mm |
+| MASE | MAE / 1.537 mm, the one-day change of the training years | 1.02 |
+| skill | 1 − MAE / MAE of persistence | 0.41 |
+
+: {tbl-colwidths="[10,58,32]"}
+
+![](figs/lec26_forecasting/mase.png){.r-stretch}
 
 ::: {.takeaway}
-One temporal split, one metric helper, one computed table — and five questions no single score answers.
+Every 90-day forecast sits above 1.537 mm, the MASE scale: even the truth scores 1.02.
 :::
 
 ::: {.notes}
-The table stands alone as the session summary; each row is a section of 4.9 the students run today. If one thing survives the quarter: baselines before models, and every claimed skill number comes with the question it answers — the same discipline as 3.8's validation ladder, extended along lead time, probability, and event size.
+2 minutes. MAE in mm, the unit a geodesist feels. MASE, the mean absolute scaled error of Hyndman & Koehler (2006, Int. J. Forecast. 22, 679–688, doi:10.1016/j.ijforecast.2006.03.001): the MAE divided by the mean absolute one-day change on the training years, 1.537 mm here (numbers.json, split). Below 1 means better than "tomorrow equals today" on the training data. It is the leaderboard metric, because it has no unit and can compare the CO2 track with the GNSS track. Skill against persistence: 0 is no better than persistence, 1 is perfect, negative is worse. The last column is the true trend + seasons, which no forecast can know; its error is the noise alone (numbers.json, leaderboard_test). Its MASE is above 1 because the denominator is a one-day error and our forecasts reach 90 days. The figure (figscript, numbers.json lead_time_test): test MAE against lead for persistence, the LSTM and the truth, with the MASE scale as a red line; only the LSTM at leads 1 to 3 dips below it. So on the graded track, which uses the same generator, a MASE near 1 is close to the best possible. MSE, RMSE and MAPE are left out of the notebook; MAPE in particular divides by the observation and breaks near zero (Hyndman & Koehler, 2006).
 :::
 
-## Now run it yourself — open 4.9
+## Baselines first
 
-1. `pixi run jupyter lab` → `mlgeo_4.9_timeseriesforecast.ipynb`
-2. Run the CO₂ shootout; then Exercise 1 — drop `lag_12`/`lag_24` and explain the MASE change
-3. Quantile head: **Your turn (2)** computes the coverage; compare CRPS against the point models
-4. Produce both leaderboard files (`forecast_<uwnetid>.csv`, `forecast_hidden_<uwnetid>.csv`) and open the pull request
-5. Rare events (section 4) if time remains: which stratum does the bulk MAE hide?
+![](figs/lec26_forecasting/baselines.png){.r-stretch}
+
+::: {.credit}
+Notebook 4.9, section 3. Forecast from 2022-01-30 (test forecast date 30, the date of the notebook's interval figure). Labels: test MAE over all of 2022.
+:::
+
+::: {.takeaway}
+Persistence 2.66 mm, trend + seasons 2.65, seasonal naive 12.52; the floor, the truth, 1.56.
+:::
+
+::: {.notes}
+2 minutes; Your turn (1) of the notebook writes the design matrix: the annual sine and cosine of 2πt, then the semi-annual of 4πt, t in years. Four forecasts with no learning or almost none. Persistence: the station stays where it is today. Seasonal naive: the position one year earlier, which is 12 mm too far west, because the station moved (12.52 mm). Trend + seasons by least squares on 2015 to 2020, the model of Bevis & Brown: 6 numbers; it recovers 11.47 mm/yr (true 12), an annual amplitude of 2.77 mm (true 3) and a semi-annual amplitude of 1.06 mm (true 1) (numbers.json, least_squares_fit, cell 11). On validation it beat persistence (2.15 against 2.78 mm); on the test year it ties it (2.65 against 2.66 mm). Its velocity is 0.53 mm/yr too slow, and in 2022 the station sits 2.43 mm above the frozen fit on average; a geodesist would refit it every day. The floor: the true trend + seasons, 1.56 mm, the error of the noise alone. A forecast can beat the floor only by using today's noise. The date drawn (2022-01-30) is the date of the notebook's figure, not picked by score.
+:::
+
+## Recursive or direct
+
+![](figs/lec26_forecasting/recursive.png){.r-stretch}
+
+::: {.credit}
+Notebook 4.9, section 4; test MAE at lead 1 and lead 90, mean of 3 seeds (cell 33).
+:::
+
+::: {.takeaway}
+At lead 90 the trees are 0.55 mm above the floor (2.11 mm), the LSTM 0.16 mm (1.72 mm).
+:::
+
+::: {.notes}
+2 minutes; Your turn (2) of the notebook writes one recursive step: nxt = past[:, -1] + change; past = np.column_stack([past[:, 1:], nxt]). Gradient boosting (Friedman, 2001; LightGBM, 300 trees of 15 leaves, each on a random 80% of the rows, so the seed matters) knows nothing about time, so it gets a table: the changes since 1, 2, 3, 7, 14, 30, 90 and 365 days before, and tomorrow's day of year as a sine and a cosine. Target: tomorrow's change, not tomorrow's position, because a tree predicts averages of its training targets and could never reach a position beyond those it saw. To forecast 90 days it runs recursively: each predicted day is fed back as an observed one, so its errors feed its own inputs. The LSTM (4.4) reads the last 90 days (position relative to today, day of year as sine and cosine) and a linear layer gives all 90 days at once: a direct forecast, without feedback. Trained with the loop of 4.7 section 2.4 (one_epoch, train_model with the best-epoch checkpoint), Adam, α = 3 × 10⁻³, batches of 32, 20 epochs, mean squared error; settings chosen on validation. At lead 1 both are below the floor (1.41 and 1.39 mm against 1.56): they read today's noise. At lead 90 the trees are further above the floor (numbers.json, lead_time_test); their error peaks near lead 69 (2.23 mm) and is 2.11 mm at lead 90, so it is not a steady drift. Model and strategy both differ here (trees on 365-day lag features against an LSTM on a 90-day window), so the gap is not all recursion. Rasp et al. (2020, WeatherBench) compared the two designs for weather, using the forecasting terms direct and iterative.
+:::
+
+## Leaderboard: 90 days ahead, test year 2022 (4.9)
+
+![](figs/lec26_forecasting/board.png){.r-stretch}
+
+::: {.credit}
+Notebook 4.9, cell 22. Bar: mean; dot: one seed (0, 1, 2). MASE scale 1.537 mm. Weights: 4,500 leaf values for the trees.
+:::
+
+::: {.takeaway}
+LSTM 1.67 ± 0.01 mm, gradient boosting 1.97 ± 0.04, persistence 2.66, floor 1.56.
+:::
+
+::: {.notes}
+2 minutes. The leaderboard format of lecture 24a: ranked by the score, baselines as rows, cost columns. Score: test MAE over the 276 forecast dates of 2022 and all 90 leads; lower is better. Mean ± sample standard deviation (ddof = 1) over seeds 0, 1, 2. Per seed: LSTM 1.680, 1.670, 1.671 mm; gradient boosting 2.012, 1.972, 1.925 mm (numbers.json, leaderboard_test). The gap between them, 0.30 mm, is seven times the larger spread, so not a tie (rubric E3). MASE: LSTM 1.09, gradient boosting 1.28, persistence 1.73; skill against persistence 0.37 and 0.26. The LSTM sits 0.11 mm above the floor of 1.56 mm, which no forecast that ignores today's noise can beat. Training time on one CPU thread in the executed notebook: 8.4, 8.5 and 8.5 s per LSTM run, 0.9 s per tree ensemble; times move by about 1 s between runs, every score was identical across runs. Seasonal naive, 12.52 mm, is off the scale. Validation, used for every choice: LSTM 1.750, 1.766, 1.759 mm; gradient boosting 2.011, 2.073, 2.122 mm; persistence 2.781 mm.
+:::
+
+## 2024: an LSTM forecasts floods 0 to 7 days ahead
+
+::: {style="text-align: center;"}
+![](figs/lec26_forecasting/papers/nearing2024_fig3b_f1_vs_lead_time_2yr.png){height="600px"}
+:::
+
+::: {.credit}
+Nearing et al. (2024), [Nature 627:559](https://doi.org/10.1038/s41586-024-07145-1), Fig. 3, panel b cropped, legend moved, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). One box per lead: F1 over 2,092 gauges.
+:::
+
+::: {.takeaway}
+Median F1 above the GloFAS nowcast (dashed) up to lead 4 days, on it at 5 (read off the plot).
+:::
+
+::: {.notes}
+2 minutes; a learned forecast in hydrology, scored lead by lead against a reference. Nearing, Cohen, Dube, Gauch, Gilon, Harrigan, Hassidim, Klotz, Kratzert, Metzger, Nevo, Pappenberger, Prudhomme, Shalev, Shenzis, Tekalign, Weitzner & Matias (2024, Nature 627, 559–563). An LSTM-based model trained on gauged basins worldwide forecasts daily river discharge in basins it never saw (ungauged). Score: F1 for flood events of a given return period, per gauge; one box per lead time shows the spread over gauges. Panel b: 2-year return-period events, 2,092 gauges. The reference is GloFAS, the operational Global Flood Awareness System, at lead 0 (a nowcast), the blue box and its median (dashed). The orange medians stay above the dashed line from lead 0 to 4 days, sit on it at 5 days, and fall below it at 6 and 7 days (read off the plot; SOURCES.md). The skill horizon here is defined against the reference's best case, its nowcast. Panel a (1-year events, 2,406 gauges) shows the same shape, cut to keep the lettering readable. Compare with our leaderboard: a score per lead, against a reference, not one number.
+:::
+
+## From a number to a range
+
+![](figs/lec26_forecasting/interval.png){.r-stretch}
+
+::: {.credit}
+Notebook 4.9, cells 28 to 31. Forecast from 2022-01-30; quantile LSTM seed 0. Red dots: days outside the band.
+:::
+
+::: {.takeaway}
+Coverage over 2022: 90.1% (least squares), 90.4 ± 1.1% (quantile LSTM, 3 seeds).
+:::
+
+::: {.notes}
+2 minutes. Users of a forecast ask for a range: where will the station be, with 90% probability? Two ways. Left: the classical one, empirical error quantiles: add the 19 quantiles (5% to 95%) of the least-squares fit's validation errors, lead by lead, to its forecast; it assumes test errors look like validation errors. Right: a quantile LSTM, the same network with 90 × 19 outputs, one per lead and level τ = 0.05, 0.10, ..., 0.95, trained on the pinball loss (next slide); q0.05 and q0.95 bound the 90% interval. On this forecast date: 13 of 90 days outside the band for the least squares, 5 of 90 for the LSTM. One date says little; coverage over all 276 test forecast dates × 90 leads: 90.1% (one fit) and 90.4 ± 1.1% (seeds 0, 1, 2: 91.2, 89.2, 90.9%) (numbers.json, intervals_test). The forecasts overlap, so these are far from 24,840 independent checks, and nothing guaranteed this coverage on new data. Width at lead 1 and lead 90: 6.8 and 7.4 mm (least squares), 5.7 and 7.8 mm (LSTM). The LSTM is narrower at lead 1 because it reads today's noise; at lead 90 both are near the 90% width of the noise alone if it were Gaussian, 2 × 1.645 × 2.38 = 7.8 mm (notebook cell 32).
+:::
+
+## The pinball loss: a tilted absolute error
+
+![](figs/lec26_forecasting/explain_pinball.png){.r-stretch}
+
+::: {.credit}
+For example: q is one forecast quantile, y the observation. Drawn by figscripts/lec26_pinball_crps_explain.py.
+:::
+
+::: {.takeaway}
+τ = 0.95: 2 mm under costs 1.9, 2 mm over costs 0.1. The network learns to stay high.
+:::
+
+::: {.notes}
+2 minutes. A quantile forecast q at level τ is a number the observation should fall below with probability τ: for τ = 0.95, the observation is above q only 5% of the time. The pinball loss trains such a forecast. It is an absolute error with two slopes. If the observation lands above q (the forecast was too low), the cost is τ times the miss: 0.95 per mm. If it lands below q (too high), the cost is (1 − τ) times the miss: 0.05 per mm. Worked: a 2 mm under-forecast costs 0.95 × 2 = 1.9; a 2 mm over-forecast costs 0.05 × 2 = 0.1, nineteen times less. So the network pushes q up until misses above are rare. With τ = 0.5 the two slopes are equal (0.5 each): half the absolute error, which gives the median. The name comes from the shape, a tilted V, like the path of a pinball. One network with one output per level τ (the notebook uses 19 levels, 0.05 to 0.95) trained on the sum of the 19 pinball losses gives 19 quantiles at once; the 0.05 and 0.95 outputs bound the 90% interval. In code: torch.maximum(tau * d, (tau - 1) * d).mean(), with d = observation − quantile (notebook Your turn (3)).
+:::
+
+## Why the minimum is the quantile
+
+![](figs/lec26_forecasting/explain_quantile.png){.r-stretch}
+
+::: {.credit}
+For example: 200 draws around 88 mm with the station's noise std, 2.38 mm (notebook 4.9, section 1). Drawn by figscripts/lec26_pinball_crps_explain.py.
+:::
+
+::: {.takeaway}
+Slide q over 200 observations: the mean loss is lowest at 91.8 mm, with 95% of them below.
+:::
+
+::: {.notes}
+1.5 minutes. Left: 200 possible values of tomorrow's position (for example: Gaussian, centered at 88 mm, standard deviation 2.38 mm, the noise of the notebook's synthetic station). Right: for each candidate q from 82 to 95 mm, the mean pinball loss over the 200. For τ = 0.95 the curve is lowest at q = 91.8 mm, which is exactly the empirical 95% quantile of the 200: 95% of them lie below it. For τ = 0.5 the lowest point is 88.1 mm, the median (51% below with 200 draws). Why: moving q up by a small step costs 0.05 for each observation below q and saves 0.95 for each above. The two balance when 95% are below. Training a network on the pinball loss does this sliding for every forecast date at once. Nothing assumes a Gaussian: the loss finds the quantile of whatever distribution the errors have. This is quantile regression (Koenker & Bassett, 1978).
+:::
+
+## CRPS: the area between forecast and observation
+
+![](figs/lec26_forecasting/explain_crps.png){.r-stretch}
+
+::: {.credit}
+For example: observation 86.6 mm; Gaussian forecasts, CRPS in closed form (Gneiting & Raftery 2007), checked against the numerical area. Drawn by figscripts/lec26_pinball_crps_explain.py.
+:::
+
+::: {.takeaway}
+A single number scores its absolute error (1.60 mm). Sharp and on target: 0.27 mm. Wide: 0.94. Sharp, off target: 3.04.
+:::
+
+::: {.notes}
+2 minutes. Coverage checks only one thing: does the interval hold 90% of observations? A forecast can cover 90% by being very wide. The continuous ranked probability score (CRPS) scores the whole forecast distribution against what happened. Draw the forecast as a cumulative distribution function F(x): the probability that the position is at most x. Draw the observation as a step: 0 below the observed value y, 1 above. CRPS is the area between the two curves (the squared difference, integrated over x). It is in the units of the data, mm. Four forecasts for an observation of 86.6 mm (for example): (1) a single number, 85 mm: F is a step too, the area is a rectangle of width 1.6 mm, so CRPS equals the absolute error; CRPS generalizes the MAE, and a probabilistic forecast can be compared with a point forecast on the same scale. (2) Sharp and centered near the observation (mean 86.3, std 1): 0.27 mm, the best. (3) Same center but wide (std 4): 0.94 mm; width is penalized. (4) Sharp but in the wrong place (mean 83, std 1): 3.04 mm, worse than the single number; confidence in the wrong place is penalized most. CRPS is a proper score: in expectation it is lowest when the forecast distribution is the true one, so no forecaster gains by reporting a range wider or narrower than they believe (Gneiting & Raftery, 2007). Link to the previous slides: CRPS equals twice the pinball loss averaged over all levels τ from 0 to 1; the notebook approximates it with its 19 levels.
+:::
+
+## Pinball loss and CRPS on the station
+
+![](figs/lec26_forecasting/pinball_crps.png){.r-stretch}
+
+::: {.credit}
+Notebook 4.9, cells 27 and 30. Right: quantile LSTM seed 0, forecast from 2022-01-30, lead 30. CRPS as the area between two distribution functions, as in [Hersbach (2000)](https://doi.org/10.1175/1520-0434(2000)015%3C0559:DOTCRP%3E2.0.CO;2).
+:::
+
+::: {.takeaway}
+This forecast: CRPS 1.20 mm. 2022 mean: 1.24 mm, below the LSTM's MAE of 1.67 mm.
+:::
+
+::: {.notes}
+2 minutes; Your turn (3) of the notebook computes the two costs by hand (τ = 0.95: 1.9 for a 2 mm under-forecast, 0.1 for a 2 mm over-forecast), then writes the pinball loss: torch.maximum(TAU * diff, (TAU - 1) * diff).mean(), with diff = observation − quantile. Left: the loss of one sample against y − q. For τ = 0.95 it charges 0.95 per mm when the observation is above the quantile and 0.05 per mm when it is below: a tilted V, whose expected value is smallest at the 95% quantile. For τ = 0.5 it is half the absolute error, and the median minimizes it. This is quantile regression (Koenker & Bassett, 1978, Econometrica 46, 33–50). Right: the continuous ranked probability score (CRPS) scores the whole forecast distribution against the observation: the area between the forecast's distribution function (here built from the 19 quantiles) and a step at the observed value (86.6 mm). It is in mm; for a single number it equals the absolute error, so it compares with the MAE of the leaderboard. In the notebook it is approximated as twice the pinball loss averaged over the 19 levels; leaving out the tails makes it run a few percent high. This forecast's 1.20 mm: numbers.json, crps_one_forecast. CRPS is a proper score: it is best, in expectation, when the forecast distribution is the true one (Gneiting & Raftery, 2007, J. Am. Stat. Assoc. 102, 359–378, doi:10.1198/016214506000001437). Test CRPS: quantile LSTM 1.243 mm (seeds 1.253, 1.239, 1.237), least squares with validation errors 1.319 mm (numbers.json, intervals_test).
+:::
+
+## 2022: is a predicted range calibrated?
+
+::: {style="text-align: center;"}
+![](figs/lec26_forecasting/papers/klotz2022_fig8a_probability_plot.png){height="640px"}
+:::
+
+::: {.credit}
+Klotz et al. (2022), [HESS 26:1673](https://doi.org/10.5194/hess-26-1673-2022), Fig. 8, panel a cropped, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Four ways to give an LSTM a distribution; 531 basins. Values read off the plot.
+:::
+
+::: {.takeaway}
+CMAL lies on the 1:1 line; MCD puts 0.21 of observations below its 10% quantile.
+:::
+
+::: {.notes}
+1 minute; calibration, the check behind our coverage. Klotz, Kratzert, Gauch, Keefe Sampson, Brandstetter, Klambauer, Hochreiter & Nearing (2022, Hydrol. Earth Syst. Sci. 26, 1673–1693). Daily streamflow in 531 CAMELS basins (United States), 10-year test period. Four LSTM-based methods give a predictive distribution: CMAL and GMM (mixtures of distributions), MCD (Monte Carlo dropout) and UMAL. The probability plot: for each level τ on the x axis, the fraction of observations that fall below the predicted τ quantile, over all days and basins. A calibrated forecast lies on the 1:1 line (dashed grey). CMAL nearly does. MCD lies above it at low levels: 0.21 of the observations fall below its 10% quantile instead of 0.10 (read off the plot), so its lower quantiles are too high. Our coverage of the 90% interval is two points of this plot, at 0.05 and 0.95. Panel b of their figure, the deviation from the 1:1 line, is cut to keep the lettering readable.
+:::
+
+## 2024: CRPS of ensembles against lead time
+
+::: {style="text-align: center;"}
+![](figs/lec26_forecasting/papers/rasp2024_fig6_z500_crps_climatology.png){height="600px"}
+:::
+
+::: {.credit}
+Rasp et al. (2024), [JAMES 16:e2023MS004019](https://doi.org/10.1029/2023MS004019), [arXiv:2308.15560v2](https://arxiv.org/abs/2308.15560v2) Fig. 6, Z500 panel cropped, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). x axis: lead time (days), 2020.
+:::
+
+::: {.takeaway}
+A physics ensemble and a hybrid one, nearly equal, rise toward climatology over 15 days.
+:::
+
+::: {.notes}
+1 minute. WeatherBench 2 (Rasp, Hoyer, Merose, Langmore, Battaglia, Russell, Sanchez-Gonzalez, Yang, Carver, Agrawal, Chantry, Ben Bouallegue, Dueben, Bromberg, Sisk, Barrington, Bell & Sha, 2024, J. Adv. Model. Earth Syst. 16, e2023MS004019; figure from the arXiv version, CC BY 4.0; figure number of arXiv v2, the journal numbering was not checked). Global CRPS of 500 hPa geopotential for the year 2020, against lead time 0 to 15 days: the ECMWF ensemble (IFS ENS, a physics model run many times) and the NeuralGCM ensemble (a hybrid of a solver and a learned part, lecture 23d). Both stay below the climatology CRPS (the flat line) at 15 days and approach it. The same score as our CRPS, in the units of the variable (m²/s²), for a forecast distribution of the atmosphere. Learned ensembles scored this way: GenCast (Price et al., 2025, Nature 637, 84–90, doi:10.1038/s41586-024-08252-9), better than ENS in CRPS on 97.2% of the variable, level and lead combinations of 2019 (their Fig. 3 caption).
+:::
+
+## Error against lead time
+
+![](figs/lec26_forecasting/horizon.png){.r-stretch}
+
+::: {.credit}
+Notebook 4.9, cells 33 and 38. Test year 2022, 276 forecast dates per lead; learned models: mean of 3 seeds.
+:::
+
+::: {.takeaway}
+Persistence: 1.60 mm at lead 1, 3.77 at lead 90; it beats trend + seasons up to lead 48 days.
+:::
+
+::: {.notes}
+2 minutes. One MAE over 90 days hides how the error grows with lead (rubric C3.4). Your turn (4) of the notebook writes the first lead at which a model stops beating a reference: LEAD[np.argmax(worse)]. The skill horizon is the lead beyond which a model no longer beats a reference forecast. Persistence grows from 1.60 mm at lead 1 to 3.77 mm at lead 90, as the station moves away from today's position. The least-squares fit is flat near 2.64 mm and beats persistence only beyond lead 48 days: the horizon of persistence against the physical baseline. The floor, the true trend + seasons, is flat at 1.56 mm. Both learned models start below the floor (1.41 and 1.39 mm at lead 1) and stay below it up to lead 4 days (shaded): today's noise carries information for about 4 days, and nothing after. Both beat persistence and the least-squares fit at all 90 leads, so no skill horizon against those references falls inside the window (numbers.json, lead_time_test). One deviation from "never on test", stated in the notebook: after seeing this figure on test, the spacing of forecast dates was changed from every 5 days to every day to remove a sawtooth; no model setting changed. For global weather, skill 3 to 10 days ahead has grown by about one day per decade (Bauer, Thorpe & Brunet, 2015, Nature 525, 47–55, doi:10.1038/nature14956).
+:::
+
+## 2024: weather error against lead time
+
+::: {style="text-align: center;"}
+![](figs/lec26_forecasting/papers/rasp2024_fig4_z500_rmse_persistence_climatology.png){height="600px"}
+:::
+
+::: {.credit}
+Rasp et al. (2024), [JAMES 16:e2023MS004019](https://doi.org/10.1029/2023MS004019), [arXiv:2308.15560v2](https://arxiv.org/abs/2308.15560v2) Fig. 4, Z500 panel cropped, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). x axis: lead time (days), 2020. Values read off the plot.
+:::
+
+::: {.takeaway}
+Persistence passes climatology near 2 days; single forecasts near it at day 10, the ensemble mean below.
+:::
+
+::: {.notes}
+2 minutes; the same figure as ours, for the global atmosphere. RMSE of 500 hPa geopotential (Z500), global, for 2020, against lead time 0 to 10 days. Baselines: climatology (flat, dark grey) and persistence (light grey), which passes the climatology error near 2 days (read off the plot; SOURCES.md). That is the horizon of persistence, as our lead 48 days is for the station. Models: the ECMWF high-resolution forecast (IFS HRES) and the mean of its ensemble (IFS ENS), and three learned or hybrid models, Pangu-Weather (Bi et al., 2023, Nature 619, 533–538), GraphCast (Lam et al., 2023, Science 382, 1416–1421) and NeuralGCM (Kochkov et al., 2024, Nature 632, 1060–1066). The deterministic models are close to each other at every lead and approach the climatology error near day 10. The ensemble mean is lowest at long leads because averaging the members removes the part of the forecast that is unpredictable. Each model is scored against its own analysis or ERA5 (legend), a detail that matters at short leads. Ham et al. (2019, Nature 573, 568–572) push the horizon for El Niño, a slower system: skilful forecasts up to one and a half years ahead (abstract).
+:::
+
+## Does the range flag an event?
+
+![](figs/lec26_forecasting/rare.png){.r-stretch}
+
+::: {.credit}
+Notebook 4.9, section 7 (cell 40): mlgeo_synth.inject_rare_events, seed 0, test year only. Quantile LSTM seed 0, 90% interval one day ahead.
+:::
+
+::: {.takeaway}
+All 3 events flagged on their first day; 35 of 348 days without an event flagged (10%).
+:::
+
+::: {.notes}
+2 minutes (skip if short of time). This pays off the opening promise: when the observed position leaves the forecast range, something new has happened. Snow on an antenna, for example, can shift a station's daily position for a few days. Events added to the test year only: 6 per year on average, 2 to 6 days long, sizes from a generalized Pareto distribution. 2022 got 3 events over 17 days, the largest 34.2 mm. Each day the quantile LSTM (seed 0, never trained on an event) gives a 90% interval for tomorrow; a day outside it is a flag. Days without an event: 35 of 348 flagged, 10%, the false-alarm rate a calibrated 90% interval should give. Event days: 1 of 6 for events under 10 mm, 5 of 11 for events of 10 mm or more; 6 of 17 in all (numbers.json, event_flags). Every event is flagged on its first day. After that the forecast starts from the shifted position, so later event days mostly pass, and the return to normal can raise a flag on a day without an event: a lead-1 interval flags a change, not a state. To flag a state, compare with a longer lead or with the trend + seasons. One draw of events, seed 0 (rubric E4: score event days apart).
+:::
+
+## The class leaderboard: two tracks
+
+:::: {.columns}
+::: {.column width="52%"}
+| Track | Series | Forecast | Graded |
+|---|---|---|---|
+| A | CO₂, monthly | 12 months | no |
+| B | hidden station | 90 days | yes |
+
+: {tbl-colwidths="[14,40,26,20]"}
 
 ::: {.dim}
-Enrichment: autoencoders (4.6) + PINNs (4.8) — required for 569, optional for 469 · Ch 4 quiz Thu Dec 3 → Mon Dec 7 · leaderboard closes Wed Dec 9
+Score: MASE; one pull request.\
+Closes **Wed Dec 9**.
+:::
+:::
+
+::: {.column width="48%"}
+![](figs/lec26_forecasting/papers/noaagml2026_co2_data_mlo_full_record.png){width="100%"}
+:::
+::::
+
+::: {.credit}
+Image provided by NOAA Global Monitoring Laboratory, Boulder, Colorado, USA ([gml.noaa.gov](https://gml.noaa.gov)); Mauna Loa CO₂, Scripps and NOAA data, graph of 2026-11-19. Public domain.
+:::
+
+::: {.takeaway}
+Track A example MASE 0.88; on Track B expect values near 1.
 :::
 
 ::: {.notes}
-Timing for the 80-minute block (10:00–11:20): pulse talks ~10 min, deck ~20 min, notebook exercise ~40 min (the shootout cells run in a few minutes; circulate during the leaderboard-file step — the PR mechanics trip more students than the modeling), synthesis ~10 min: collect one skill-horizon claim per team, phrased with its lead time and reference. Friday: Ch 5 discussion from the flipped reading plus communicating your science (7.1–7.2), and HW-DL is due. The scikit-learn/torch spellings live in the notebook (SARIMAX order (1,1,1)×(1,1,1,12), LGBMRegressor on lag features, pinball loss over 19 quantile levels); the concept-to-deployment mapping is the graded skill.
+2 minutes; notebook 4.9, section 8. Track A, diagnostic: monthly mean CO2 at Mauna Loa, the record Keeling started in 1958, from the NOAA Global Monitoring Laboratory. The last 12 months, 2023-09 to 2024-08, are the holdout; the notebook removes them before anything else. Score: MASE scaled by the naive one-step MAE of the 120 months before the holdout. It is not graded because the holdout values are public: the truth file is in the course repository and the pooch call caches the full record, so copying them scores 0. Use it to test a submission and compare attempts. Track B, graded: leaderboard/synth_forecast_history.csv holds a daily east position from the generator of section 1 with a private seed; forecast the 90 days after the last history date. The truth exists only on the instructor's machine; the public standings list the file as received, and the instructor's run scores it. Score: MASE scaled by the naive one-step MAE of the history. The notebook writes one example per track with the least-squares trend + seasons (for CO2 with a quadratic term, because its growth accelerates): Track A example MASE 0.8787 by leaderboard/score.py (numbers.json, leaderboard_examples); Track B example received, pending. On our station the truth scores MASE 1.02 at 90 days, so expect values near 1 on Track B; the two MASE values are on different series with different scales, so do not compare them. Choose your model on a validation period of the history. Track B scores one 90-day window, which carries luck: over 40 draws of the generator (seeds 100 to 139, scratch run onedate.py), the least-squares example scored 1.95 ± 0.47 mm (range 1.18 to 3.10) on a single window and beat persistence in 29 of 40. The example is the frozen fit; its first day is 1.7 mm above the last observed position (numbers.json, leaderboard_examples), so anchoring on the last day is the first improvement. Holdout of Track A: 2023-09 to 2024-08. Files: results/forecast_<uwnetid>.csv and results/forecast_hidden_<uwnetid>.csv. Right: the full Mauna Loa record from NOAA GML (public domain; SOURCES.md). Dates: schedule_fall2026.md, forecasting leaderboard opened Wed Dec 2, closes Wed Dec 9.
+:::
+
+## Best practices: forecasting
+
+| Step | Practice | Rubric |
+|---|---|---|
+| Split | train on the past; test after models are fixed | A4, D8 |
+| Baseline | persistence, seasonal naive, trend + seasons | A6, C3.3 |
+| Target | the change from today, not the position | A7 |
+| Lead time | error against lead, not one number | C3.4 |
+| Seeds | 3 seeds; a gap below the spread is a tie | D7, E3 |
+| Range | 90% interval: coverage and CRPS on held-out time | none |
+| Events | flag days outside the interval | E4 |
+
+: {tbl-colwidths="[17,65,18]"}
+
+::: {.notes}
+Leave this up. Each row is a line of the rubric in book section 4.7 (mlgeo_4.7_dl_rubric.md), with today's numbers. A4 and D8: train 2015 to 2020, validate 2021, test 2022, scored in cell 22 after every model was fixed; the one change made after looking at test (spacing of forecast dates) is stated. A6 and C3.3: persistence 2.66 mm, seasonal naive 12.52 mm, trend + seasons 2.65 mm, floor 1.56 mm, all on the same 276 test forecast dates. A7: the learned models forecast the change from today, so they work when the station leaves its training range. C3.4: persistence beats trend + seasons up to lead 48 days; the learned models beat the floor up to lead 4 days. D7 and E3: LSTM 1.67 ± 0.01 against gradient boosting 1.97 ± 0.04 mm, a gap seven times the spread. Range: the rubric has no line for intervals; coverage 90.4 ± 1.1% and CRPS 1.24 mm for the quantile LSTM. E4: the lead-1 interval flagged the first day of all 3 events and 35 of 348 days without one (10%).
+:::
+
+## Now build it yourself: open 4.9
+
+1. `pixi run jupyter lab` → `mlgeo_4.9_timeseriesforecast.ipynb`, Run all; Your turn (1): the design matrix
+2. Your turn (2): one recursive step of gradient boosting
+3. Your turn (3): the pinball loss; Your turn (4): the skill horizon
+4. Section 8: write your Track B file; pull request by Wed Dec 9
+
+::: {.dim}
+Names: `np.linalg.lstsq`, `np.column_stack`, `torch.maximum`, `np.argmax` · the notebook runs in about 1 minute on a laptop CPU · training loop: [lecture 24a](lec24a_train_and_evaluate.html)
+:::
+
+::: {.notes}
+Session plan (80 minutes, 10:00 to 11:20): deck about 30 minutes, notebook 40, synthesis 10. Start "Run all" first: full nbconvert runs on 2026-12-06 took 64.2 and 60.2 s of wall time with torch.set_num_threads(1); every score was identical, only the training times moved by about 1 s. Each Your-turn cell needs only the cells above it and is followed by a hidden answer cell. Expected answers: annual = [np.sin(2 * np.pi * t), np.cos(2 * np.pi * t)] and semiannual = [np.sin(4 * np.pi * t), np.cos(4 * np.pi * t)] (task 1, check coef[1] near 12); nxt = past[:, -1] + change and past = np.column_stack([past[:, 1:], nxt]) (task 2); under = 1.9, over = 0.1, then return torch.maximum(TAU * diff, (TAU - 1) * diff).mean() (task 3); return LEAD[np.argmax(worse)] (task 4, gives 49, so persistence beats the fit up to lead 48). Priorities if time is short: task 2 and the leaderboard that follows, then task 4. Step 4 of the slide: replace "example" with your UW NetID in section 8 and replace the least-squares forecast with your own, chosen on a validation period of the history, never on the hidden future. Synthesis question to collect: in your project's data, what is the persistence forecast, and at what lead does your model stop beating it? The notebook ends with the three reflection questions of the course.
+:::
+
+## Where forecasting fits
+
+![](figs/lec_framework/canonical_all.png){.r-stretch}
+
+::: {.takeaway}
+On the station the LSTM came within 0.11 mm of the floor (1.67 against 1.56 mm); its 90% interval covered 90.4%.
+:::
+
+::: {.notes}
+1 minute; the closing statement, the same figure as the opening. Forecasting used a recurrent network (row 3) and a tree ensemble on lag features; nothing in the architecture was new. What made the comparison mean something was the test: in time order, against persistence, a physical baseline and the floor set by the noise, lead by lead, over three seeds, with a range whose coverage was checked on held-out time. The learned models used today's noise for about 4 days and the station's cycles after that; persistence lost to the physical baseline after 48 days. Weather and flood models are scored the same way, per lead, against persistence, climatology or the operational system. Next: the forecasting leaderboard closes Wed Dec 9; the Chapter 4 summary deck (lec26b_chapter4_compared) compares the networks.
 :::

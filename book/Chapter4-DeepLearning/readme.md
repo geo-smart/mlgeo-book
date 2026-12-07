@@ -66,10 +66,12 @@ This chapter teaches deep learning by building it up one piece at a time, in PyT
    - Physics in the inputs: fog at an airport from relative humidity instead of temperature and vapor pressure, with few training mornings and in a climate 4 °C warmer
    - Physics in the architecture: periodic inputs, SHRED (a field from three sensor histories, compared with a plain network) and SINDy (an equation found by sparse regression), each written in a few lines
 
-10. **Time-series forecasting shootout** (4.9)
-   - Baselines, SARIMA, gradient boosting, LSTM, and a transformer encoder on real geoscience series
-   - Honest temporal splits and MASE
-   - The class forecasting leaderboard
+10. **Forecasting: skill, horizons and intervals** (4.9)
+   - One synthetic GNSS station (velocity, seasons, white, flicker and random-walk noise) split in time; MAE, MASE and skill against persistence
+   - Baselines first: persistence, seasonal naive, a least-squares trend + seasons, and the floor set by the noise; gradient boosting (recursive) and an LSTM (direct) over three seeds
+   - A 90% interval from a quantile LSTM trained on the pinball loss, checked by coverage and CRPS, and used to flag injected events
+   - Error against lead time and the skill horizon
+   - The class forecasting leaderboard: Mauna Loa CO₂ (diagnostic) and a hidden synthetic station (graded)
 
 11. **Final-project milestone** (4.20)
     - Architecture exploration, evaluation, and diagnostics requirements for the deep-learning milestone

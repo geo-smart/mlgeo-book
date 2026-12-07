@@ -99,9 +99,9 @@ CANON = [
     ("cnn", "cnn", "Waveform, map", "Convolutional", "4.3", "local patterns, the\nsame anywhere",
      "detecting, picking;\nmaps and images", "STA/LTA, a template;\nfit with known terms"),
     ("rnn", "rnn", "Sequence in time", "Recurrent, LSTM", "4.4, 4.9", "order; a memory;\none rule each step",
-     "forecasts from the recent\npast: GNSS, rivers", "persistence, seasonal\nnaive, SARIMA"),
-    ("att", "att", "Long sequence, set", "Attention", "4.4, 4.9", "every element can\nread every other",
-     "long context; pretrained\nweather models", "persistence, SARIMA;\na recurrent network"),
+     "forecasts from the recent\npast: GNSS, rivers", "persistence, seasonal\nnaive, trend + seasons"),
+    ("att", "att", "Long sequence, set", "Attention", "4.4", "every element can\nread every other",
+     "long context; pretrained\nweather models", "persistence;\na recurrent network"),
     ("gnn", "gnn", "Linked stations", "Graph network", "4.5",
      "relations along\nthe edges", "station networks,\nweather meshes", "spatial\ninterpolation"),
 ]
